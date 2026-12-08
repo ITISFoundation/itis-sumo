@@ -10,6 +10,7 @@ on:
       # A PR that only edits this gate must not be subject to the release
       # version requirement it enforces (it carries no version bump by design).
       - ".github/workflows/version-check.yml"
+      - "scripts/release_channel.py"
 
 permissions:
   contents: read
@@ -31,44 +32,4 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin --tags --force
-          uv run --no-project --with packaging python - "$BASE_REF" <<'PY'
-          import subprocess
-          import sys
-          import tomllib
-          from packaging.version import Version
-
-          target = sys.argv[1]
-          with open("pyproject.toml", "rb") as file:
-              version = tomllib.load(file)["project"]["version"]
-          parsed = Version(version)
-          if target == "develop":
-              if parsed.pre is None or parsed.pre[0] != "a":
-                  raise SystemExit(
-                      f"PR target {target} requires an alpha prerelease, found {version}"
-                  )
-          elif target == "main":
-              if parsed.is_prerelease:
-                  raise SystemExit(
-                      f"PR target {target} requires a stable release, found {version}"
-                  )
-          else:
-              raise SystemExit(f"unsupported PR target: {target}")
-
-          tags = subprocess.check_output(["git", "tag", "--list", "v*"], text=True).splitlines()
-          candidate = Version(version)
-          for tag in tags:
-              try:
-                  tagged = Version(tag.removeprefix("v"))
-              except Exception:
-                  continue
-              # Channel-aware comparison: develop tags the alpha line
-              # (vX.Y.ZaN), main publishes stable releases. A stable candidate
-              # must only outrank STABLE tags — the develop-channel alphas are
-              # ahead by design and must not block a main patch release
-              # (e.g. 0.1.1 vs v0.2.0a21).
-              if target == "main" and tagged.is_prerelease:
-                  continue
-              if tagged >= candidate:
-                  raise SystemExit(f"version {version} is not newer than existing tag {tag}")
-          print(f"{target}: {version} is a valid newer release")
-          PY
+          uv run --no-project --with packaging python scripts/release_channel.py check "$BASE_REF"
