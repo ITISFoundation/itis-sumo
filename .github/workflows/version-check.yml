@@ -7,6 +7,9 @@ on:
       - "docs/**"
       - "mkdocs.yml"
       - "**/*.md"
+      # A PR that only edits this gate must not be subject to the release
+      # version requirement it enforces (it carries no version bump by design).
+      - ".github/workflows/version-check.yml"
 
 permissions:
   contents: read
@@ -57,6 +60,13 @@ jobs:
               try:
                   tagged = Version(tag.removeprefix("v"))
               except Exception:
+                  continue
+              # Channel-aware comparison: develop tags the alpha line
+              # (vX.Y.ZaN), main publishes stable releases. A stable candidate
+              # must only outrank STABLE tags — the develop-channel alphas are
+              # ahead by design and must not block a main patch release
+              # (e.g. 0.1.1 vs v0.2.0a21).
+              if target == "main" and tagged.is_prerelease:
                   continue
               if tagged >= candidate:
                   raise SystemExit(f"version {version} is not newer than existing tag {tag}")
