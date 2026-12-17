@@ -1,0 +1,45 @@
+# itis-sumo
+
+Headless core of the SuMo (**Su**rrogate **Mo**del) meta-modeling tools: build,
+evaluate, cross-validate, and interrogate surrogate models — UQ (Sobol indices,
+uncertainty propagation, correlation), sampling (LHS / grid / manual-UQ),
+and MOGA optimization — as a standalone, importable Python package.
+
+Aggregates the computational core of the mmux/vite flaskapi Dakota modules plus
+recycled utilities from earlier MetaModeling trials. No Flask, no oSPARC, no UI:
+pure computation on top of the Dakota wheel.
+
+## Engine
+
+- Runtime engine = the **PyPI wheel `itis-dakota==1.5.9`** (Dakota 6.20), on
+  **Python 3.11-3.12**.
+- Engine calls happen through `dakota.environment.study(input_string=...)` executed
+  inside a `ProcessPoolExecutor`; the package never shells out to a `dakota` binary.
+- Engine caveats and the 6.23+ `Interface::interface_cache` regression (why we stay
+  on 1.5.9) are documented in [`SPEC.md`](SPEC.md).
+
+## Install & verify
+
+```sh
+uv sync                          # Python 3.11-3.12, resolves itis-dakota==1.5.9
+uv run itis-sumo validate        # engine probe (expect: Version 1.5.9)
+uv run pytest                    # full suite, standalone
+uv run python examples/headless_smoke.py   # surrogate -> CV -> Sobol
+```
+
+## Package layout
+
+```
+src/itis_sumo/
+  core/       Dakota execution primitives (DakotaObject, wiofiles)
+  config/     NIDR string composers (surrogate/MOGA/UQ confs)
+  data/       data processing (healing, bounds, correlation, dominance)
+  sampling/   LHS / manual-UQ / grid sampling
+  evaluate/   end-to-end runs (sumo eval, CV+metrics, MOGA, Sobol, UQ)
+  preprocess/ DataPreprocessor + function-jobs pydantic models
+  utils/      engine validation + NIDR config guard
+```
+
+## Docs
+
+- [`SPEC.md`](SPEC.md) — living spec (goals, constraints, invariants, research, tasks)
