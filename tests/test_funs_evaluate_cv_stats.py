@@ -74,7 +74,12 @@ class TestComputePairedTtest:
 
     def test_symmetric_residuals_zero_statistic(self):
         actual = [1.0, 2.0, 3.0, 4.0]
-        predicted = [2.0, 1.0, 4.0, 3.0]  # residuals -1,+1,-1,+1 -> mean 0, non-zero variance
+        predicted = [
+            2.0,
+            1.0,
+            4.0,
+            3.0,
+        ]  # residuals -1,+1,-1,+1 -> mean 0, non-zero variance
         result = compute_paired_ttest(actual, predicted)
         assert result["statistic"] == pytest.approx(0.0)
         assert result["p_value"] == pytest.approx(1.0)

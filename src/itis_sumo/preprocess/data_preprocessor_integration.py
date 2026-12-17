@@ -402,9 +402,7 @@ def filter_variables_by_statistics(
         if min_range is not None and (stats["range"] is None or stats["range"] < min_range):
             return False
 
-        return max_range is None or (
-            stats["range"] is not None and stats["range"] <= max_range
-        )
+        return max_range is None or (stats["range"] is not None and stats["range"] <= max_range)
 
     filtered_inputs = [var for var, stats in input_stats.items() if passes_filter(stats)]
     filtered_outputs = [var for var, stats in output_stats.items() if passes_filter(stats)]

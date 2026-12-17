@@ -54,10 +54,7 @@ def validate_dakota_installation() -> dict[str, Any]:
             warnings.append(f"Error getting itis-dakota version: {e}")
 
     except ImportError:
-        errors.append(
-            "itis-dakota Python package not found. "
-            "Install with: pip install itis-dakota"
-        )
+        errors.append("itis-dakota Python package not found. Install with: pip install itis-dakota")
 
     result["errors"] = errors
     result["warnings"] = warnings
@@ -75,7 +72,7 @@ def get_dakota_version() -> str | None:
         import itis_dakota
 
         if hasattr(itis_dakota, "__version__"):
-            return itis_dakota.__version__  # type: ignore
+            return itis_dakota.__version__
         else:
             # Try to get version using importlib.metadata
             try:

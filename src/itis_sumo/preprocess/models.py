@@ -76,7 +76,9 @@ class JobVariableSelection(BaseModel):
         return [job for job in self.jobs if job.status in ["completed", "success"]]
 
     @model_validator(mode="after")
-    def validate_completed_jobs_have_requested_variables(self) -> "JobVariableSelection":
+    def validate_completed_jobs_have_requested_variables(
+        self,
+    ) -> "JobVariableSelection":
         completed_jobs = self.completed_jobs
 
         if len(completed_jobs) < self.minimum_completed_jobs:

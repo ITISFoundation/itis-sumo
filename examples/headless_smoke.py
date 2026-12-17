@@ -46,9 +46,7 @@ def main() -> int:
 
     # --- 1. Surrogate evaluation on a grid ---
     grid = np.meshgrid(np.linspace(0.0, 1.0, 5), np.linspace(0.0, 1.0, 5))
-    grid_raw = pd.DataFrame(
-        {"length": grid[0].ravel(), "width": grid[1].ravel()}
-    )
+    grid_raw = pd.DataFrame({"length": grid[0].ravel(), "width": grid[1].ravel()})
     grid_processed = preprocessor.transform(grid_raw)
     eval_samples_file = run_dir / "eval_samples.dat"
     grid_processed.to_csv(eval_samples_file, sep=" ", index=False)
@@ -62,8 +60,10 @@ def main() -> int:
     )
     y_hat = np.asarray(preds["y1_hat"])
     assert len(y_hat) == len(grid_raw), "grid evaluation count mismatch"
-    print(f"[1/3] surrogate grid evaluation OK ({len(y_hat)} points, "
-          f"pred range [{y_hat.min():.3f}, {y_hat.max():.3f}])")
+    print(
+        f"[1/3] surrogate grid evaluation OK ({len(y_hat)} points, "
+        f"pred range [{y_hat.min():.3f}, {y_hat.max():.3f}])"
+    )
 
     # --- 2. Cross-validation quality metrics ---
     cv_metrics = evaluate_sumo_crossvalidation(
@@ -90,10 +90,7 @@ def main() -> int:
     sobol_vars = sobol["sobol"]
     assert set(sobol_vars.keys()) == {"length", "width"}, "sobol keys mismatch"
     for var, indices in sobol_vars.items():
-        print(
-            f"[3/3] Sobol {var}: main={indices['main']:.3f} "
-            f"total={indices['total']:.3f}"
-        )
+        print(f"[3/3] Sobol {var}: main={indices['main']:.3f} total={indices['total']:.3f}")
 
     print(f"\nAll headless smoke checks passed. Run dir: {run_dir}")
     return 0

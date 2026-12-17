@@ -32,7 +32,13 @@ class TestSobolSampling:
         """num_samples is rounded up to the next power of 2."""
 
         # 100 -> 128, 1 -> 2, 17 -> 32
-        for requested, expected_n in [(100, 128), (1, 2), (17, 32), (64, 64), (256, 256)]:
+        for requested, expected_n in [
+            (100, 128),
+            (1, 2),
+            (17, 32),
+            (64, 64),
+            (256, 256),
+        ]:
             assert 2 ** math.ceil(math.log2(max(requested, 2))) == expected_n
 
     def test_sobol_base_samples_is_1024(self):
@@ -71,8 +77,8 @@ class TestSobolIshigamiAnalytical:
     def test_sobol_indices_ishigami_analytical(self, tmp_path):
         """§R1 acceptance gate: Ishigami indices match analytical references."""
 
-        from scipy.stats import uniform  # type: ignore
-        from scipy.stats.qmc import Sobol  # type: ignore
+        from scipy.stats import uniform
+        from scipy.stats.qmc import Sobol
 
         # --- Parameters ---
         n = 2**14  # 16384 — low MC noise
@@ -103,7 +109,7 @@ class TestSobolIshigamiAnalytical:
             f_AB[i] = _ishigami(AB[i]).reshape(1, 1, n)
 
         # --- Call scipy.stats.sobol_indices ---
-        from scipy.stats import sobol_indices  # type: ignore
+        from scipy.stats import sobol_indices
 
         si = sobol_indices(func={"f_A": f_A, "f_B": f_B, "f_AB": f_AB}, n=n)
         first_order = si.first_order  # shape (d,)

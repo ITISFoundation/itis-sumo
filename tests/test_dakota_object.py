@@ -46,13 +46,12 @@ def test_dak_exec_static_runs_study_and_captures_output(tmp_path, monkeypatch):
 
     fake_study.execute.side_effect = fake_execute
 
-    with patch(
-        "itis_sumo.core.dakota_object.dakenv.study", return_value=fake_study
-    ) as mock_study:
+    with patch("itis_sumo.core.dakota_object.dakenv.study", return_value=fake_study) as mock_study:
         stdoutstr, stderrstr = _dak_exec_static("some dakota conf")
 
     mock_study.assert_called_once_with(callback=None, input_string="some dakota conf")
     fake_study.execute.assert_called_once()
+    assert stdoutstr is not None
     assert "dakota stdout output" in stdoutstr
     assert stderrstr == ""
 
@@ -60,7 +59,9 @@ def test_dak_exec_static_runs_study_and_captures_output(tmp_path, monkeypatch):
 def test_dakota_object_run_writes_stdout_and_stderr_files(tmp_path):
     dakobj_instance = DakotaObject()
     with patch.object(
-        dakobj_instance, "future_exec", return_value=("stdout content", "stderr content")
+        dakobj_instance,
+        "future_exec",
+        return_value=("stdout content", "stderr content"),
     ):
         dakobj_instance.run("dummy conf", tmp_path)
 

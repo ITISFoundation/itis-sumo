@@ -102,7 +102,6 @@ class DataPreprocessor:
                 f"Configured normalization for {len(output_normalizations)} output variables"
             )
 
-
     def setup_sign_switching(
         self,
         input_sign_switches: list[str] | None = None,

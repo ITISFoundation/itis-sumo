@@ -621,7 +621,7 @@ def perform_moga_optimization(
     run_dir: Path,
     PROCESSED_TRAINING_FILE: Path,
     input_vars: list[str],
-    distributions: dict[str, dict[str, float]],
+    distributions: dict[str, dict[str, float | str]],
     output_responses: list[str],
     moga_kwargs: dict,
 ) -> dict[str, list[float | int]]:
@@ -902,10 +902,20 @@ def evaluate_sobol_indices(
                 boot_st[b] = 0.5 * np.mean((fa_b - fab_b) ** 2) / var_b
             alpha = (1 - SOBOL_BOOTSTRAP_CONFIDENCE) / 2
             first_order_ci = np.array(
-                [[np.percentile(boot_s1, 100 * alpha), np.percentile(boot_s1, 100 * (1 - alpha))]]
+                [
+                    [
+                        np.percentile(boot_s1, 100 * alpha),
+                        np.percentile(boot_s1, 100 * (1 - alpha)),
+                    ]
+                ]
             )
             total_order_ci = np.array(
-                [[np.percentile(boot_st, 100 * alpha), np.percentile(boot_st, 100 * (1 - alpha))]]
+                [
+                    [
+                        np.percentile(boot_st, 100 * alpha),
+                        np.percentile(boot_st, 100 * (1 - alpha)),
+                    ]
+                ]
             )
     else:
         si = sobol_indices(func={"f_A": f_A, "f_B": f_B, "f_AB": f_AB}, n=n)
@@ -913,7 +923,8 @@ def evaluate_sobol_indices(
         first_order = np.atleast_1d(si.first_order)  # shape (d_varying,)
         total_order = np.atleast_1d(si.total_order)  # shape (d_varying,)
         boot = si.bootstrap(
-            confidence_level=SOBOL_BOOTSTRAP_CONFIDENCE, n_resamples=SOBOL_BOOTSTRAP_RESAMPLES
+            confidence_level=SOBOL_BOOTSTRAP_CONFIDENCE,
+            n_resamples=SOBOL_BOOTSTRAP_RESAMPLES,
         )
         first_order_ci = np.column_stack(
             [

@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  detect_changes:
+    runs-on: ubuntu-latest
+    outputs:
+      py: ${{ steps.filter.outputs.py }}
+      ci: ${{ steps.filter.outputs.ci }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed file types
+        id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            base_sha="${{ github.event.pull_request.base.sha }}"
+            head_sha="${{ github.event.pull_request.head.sha }}"
+          else
+            base_sha="${{ github.event.before }}"
+            head_sha="${{ github.sha }}"
+          fi
+
+          if [[ "$base_sha" =~ ^0+$ ]] || ! git cat-file -e "$base_sha^{commit}" 2>/dev/null; then
+            changed_files="$(git diff-tree --no-commit-id --name-only --diff-filter=d -r "$head_sha")"
+          else
+            changed_files="$(git diff --name-only --diff-filter=d "$base_sha" "$head_sha")"
+          fi
+
+          py=false
+          ci=false
+
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            case "$file" in
+              .github/workflows/*)
+                ci=true
+                ;;
+              *.py|pyproject.toml|uv.lock)
+                py=true
+                ;;
+            esac
+          done <<< "$changed_files"
+
+          {
+            echo "py=$py"
+            echo "ci=$ci"
+          } >> "$GITHUB_OUTPUT"
+
+  prek:
+    runs-on: ubuntu-latest
+    needs: detect_changes
+    if: needs.detect_changes.outputs.py == 'true' || needs.detect_changes.outputs.ci == 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+
+      - name: Run prek
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            base_sha="${{ github.event.pull_request.base.sha }}"
+            head_sha="${{ github.event.pull_request.head.sha }}"
+          else
+            base_sha="${{ github.event.before }}"
+            head_sha="${{ github.sha }}"
+          fi
+
+          if [[ "$base_sha" =~ ^0+$ ]] || ! git cat-file -e "$base_sha^{commit}" 2>/dev/null; then
+            changed_py_files="$(git diff-tree --no-commit-id --name-only --diff-filter=d -r "$head_sha" | grep -E '\.py$' || true)"
+          else
+            changed_py_files="$(git diff --name-only --diff-filter=d "$base_sha" "$head_sha" | grep -E '\.py$' || true)"
+          fi
+
+          if [[ -z "$changed_py_files" ]]; then
+            echo "No Python files changed; skipping prek"
+            exit 0
+          fi
+
+          printf '%s\n' "$changed_py_files" | xargs uv run ruff check
+          printf '%s\n' "$changed_py_files" | xargs uv run ruff format --check
+
+      # ty is version-aware (resolves stdlib/typing symbols against
+      # requires-python's floor), so it catches the class of bug the
+      # 3.12-3.14 test matrix below would otherwise be the only thing to
+      # catch (SPEC V41hp). Blocking now that the repo is diagnostic-clean.
+      - name: Run ty
+        run: uv run ty check
+  tests:
+    runs-on: ubuntu-latest
+    needs:
+      - detect_changes
+      - prek
+    if: needs.detect_changes.outputs.py == 'true' || needs.detect_changes.outputs.ci == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        # itis-dakota 1.5.9 ships cp311/cp312 wheels only, so the matrix stops
+        # at 3.12 (same as the engine pin in pyproject.toml). The matrix is
+        # revisited when the Python floor moves.
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Resolve dependencies
+        run: uv sync --all-extras --dev --python "${{ matrix.python-version }}"
+
+      # Coverage is reported but not gated yet: the integration/analytical suites
+      # that carry most of the surrogate/preprocess coverage have not landed, so
+      # the 70% gate is added together with them.
+      - name: Run tests
+        run: uv run --python "${{ matrix.python-version }}" pytest --cov=src/itis_sumo --cov-report=term-missing --cov-report=xml
+
+      # Disabled: tokenless Codecov upload fails with "Token required because
+      # branch is protected" now that a ruleset protects develop/main, and
+      # CODECOV_TOKEN can only be provisioned by an ITISFoundation org admin.
+      # Re-enable once CODECOV_TOKEN is added as a repo secret (see issue).
+      # - name: Upload coverage to Codecov
+      #   if: matrix.python-version == '3.12'
+      #   uses: codecov/codecov-action@v5
+      #   with:
+      #     files: ./coverage.xml
+      #     fail_ci_if_error: true
+      #     disable_search: true

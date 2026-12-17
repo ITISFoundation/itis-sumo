@@ -100,7 +100,7 @@ class TestDataPreprocessorIntegration:
             "y": [3.0],
         }
         assert load_and_inverse_transform_results(
-            [{"x1": [1.0], "y1": [3.0]}],
+            [{"x1": [1.0], "y1": [3.0]}],  # ty: ignore[invalid-argument-type]
             config_path,
         ) == [{"x": [1.0], "y": [3.0]}]
 

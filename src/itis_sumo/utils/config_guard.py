@@ -15,9 +15,7 @@ def validate_nidr_config(conf: str) -> list[str]:
         return problems
 
     if conf.count("{") != conf.count("}"):
-        problems.append(
-            f"unbalanced braces: {conf.count('{')} '{{' vs {conf.count('}')} '}}'"
-        )
+        problems.append(f"unbalanced braces: {conf.count('{')} '{{' vs {conf.count('}')} '}}'")
 
     stripped = conf.strip().lower()
     for block in REQUIRED_BLOCKS:

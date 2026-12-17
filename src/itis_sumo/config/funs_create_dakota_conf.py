@@ -479,4 +479,3 @@ def create_moga_optimization_conffile(
     if dakota_conf_file:
         write_to_file(dakota_conf, dakota_conf_file)
     return dakota_conf
-

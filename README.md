@@ -27,6 +27,23 @@ uv run pytest                    # full suite, standalone
 uv run python examples/headless_smoke.py   # surrogate -> CV -> Sobol
 ```
 
+## Development
+
+### Code quality
+
+`ruff` (lint + format) and `ty` (type checking) run both at commit time and in
+CI. Install the local git hook once:
+
+```sh
+uvx prek install
+```
+
+Or run all hooks on demand without installing them:
+
+```sh
+uvx prek run --all-files
+```
+
 ## Package layout
 
 ```
