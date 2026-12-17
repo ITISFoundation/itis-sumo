@@ -1,30 +1,30 @@
 # Algorithms overview
 
-itis-sumo wraps the [Dakota](https://dakota.sandia.gov/) 6.24 engine (via the
-`itis-dakota==6.24.13` PyPI wheel) behind a Python API. Every "algorithm" here
+itis-sumo wraps the [Dakota](https://dakota.sandia.gov/) engine behind a
+Python API. Every "algorithm" here
 is really a **NIDR config composer** (build the Dakota input block as a
 string) paired with a **run + parse** step (execute the wheel, read back its
-tabular/results output as a DataFrame). No Dakota binary is ever shelled
-out to — everything runs in-process through `dakota.environment.study`.
+tabular/results output as a DataFrame). Everything runs in-process; see [Dakota engine core](core.md) for how
+the engine is invoked.
 
 ## Pipeline shape
 
 <div class="tip-workflow">
-  <a class="tip-workflow__step twf-blue" href="sampling.md">Sampling</a>
+  <a class="tip-workflow__step twf-blue" href="sampling/">Sampling</a>
   <span class="tip-workflow__arrow">→</span>
-  <a class="tip-workflow__step twf-indigo" href="config.md">Config</a>
+  <a class="tip-workflow__step twf-indigo" href="config/">Config</a>
   <span class="tip-workflow__arrow">→</span>
-  <a class="tip-workflow__step twf-orange" href="core.md">Core</a>
+  <a class="tip-workflow__step twf-orange" href="core/">Core</a>
   <span class="tip-workflow__arrow">→</span>
-  <a class="tip-workflow__step twf-teal" href="evaluate.md">Evaluate</a>
+  <a class="tip-workflow__step twf-teal" href="evaluate/">Evaluate</a>
 </div>
 
 Two capabilities sit alongside that straight-line pipeline:
 
 <div class="tip-workflow">
-  <a class="tip-workflow__step twf-rose" href="sensitivity-uq.md">Sensitivity (Sobol) &amp; UQ</a>
+  <a class="tip-workflow__step twf-rose" href="sensitivity-uq/">Sensitivity (Sobol) &amp; UQ</a>
   <span class="tip-workflow__arrow">·</span>
-  <a class="tip-workflow__step twf-amber" href="preprocess.md">Preprocessing</a>
+  <a class="tip-workflow__step twf-amber" href="preprocess/">Preprocessing</a>
 </div>
 
 1. **[Sampling](sampling.md)** — draw design points (Latin Hypercube, grid,
