@@ -1,0 +1,78 @@
+name: Docs deploy
+
+# GitHub Pages serves the `gh-pages` branch (Settings -> Pages -> Source: "Deploy
+# from a branch" -> gh-pages, / (root)). Each run builds only the branch that was
+# pushed and replaces only its own folder there:
+#   /                    docs of `main` (what readers see)
+#   /preview/<branch>/   docs of each pushed branch, `main` included
+# Previews are not linked from the main site and are disallowed in robots.txt,
+# but anyone with the URL can open them.
+on:
+  push:
+    branches: [main, develop, develop-clean, main-clean]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One writer at a time on gh-pages; queued runs are not dropped.
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Build this branch's docs
+        run: uv run --group docs mkdocs build --strict --site-dir "$RUNNER_TEMP/site"
+
+      - name: Publish to gh-pages
+        shell: bash
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          slug="${BRANCH//\//-}"
+          bootstrap=false
+
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch --depth=1 origin gh-pages
+            git worktree add "$RUNNER_TEMP/pages" FETCH_HEAD
+          else
+            git worktree add --orphan -b gh-pages "$RUNNER_TEMP/pages"
+            bootstrap=true
+          fi
+          cd "$RUNNER_TEMP/pages"
+
+          mkdir -p "preview/$slug"
+          rsync -a --delete "$RUNNER_TEMP/site/" "preview/$slug/"
+          if [[ "$bootstrap" == true && "$BRANCH" != "main" ]]; then
+            # First ever run, from a branch: seed `/` with main's current docs so
+            # switching the Pages source to gh-pages does not blank the live site.
+            git fetch --depth=1 origin main
+            git worktree add --detach "$RUNNER_TEMP/main-src" FETCH_HEAD
+            (cd "$RUNNER_TEMP/main-src" && uv run --group docs mkdocs build --strict --site-dir "$RUNNER_TEMP/site-main")
+            rsync -a "$RUNNER_TEMP/site-main/" ./
+          fi
+          if [[ "$BRANCH" == "main" ]]; then
+            # root = main's docs; keep every preview and the housekeeping files
+            rsync -a --delete --exclude '/.git' --exclude '/preview/' --exclude '/robots.txt' --exclude '/.nojekyll' \
+              "$RUNNER_TEMP/site/" ./
+          fi
+          touch .nojekyll
+          printf 'User-agent: *\nDisallow: /itis-sumo/preview/\n' > robots.txt
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "docs: deploy $BRANCH @ ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages
