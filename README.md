@@ -11,18 +11,18 @@ pure computation on top of the Dakota wheel.
 
 ## Engine
 
-- Runtime engine = the **PyPI wheel `itis-dakota==1.5.9`** (Dakota 6.20), on
-  **Python 3.11-3.12**.
+- Runtime engine = the **PyPI wheel `itis-dakota==6.24.13`** (Dakota 6.24), on
+  **Python 3.12-3.14**, Linux, macOS and Windows.
 - Engine calls happen through `dakota.environment.study(input_string=...)` executed
   inside a `ProcessPoolExecutor`; the package never shells out to a `dakota` binary.
-- Engine caveats and the 6.23+ `Interface::interface_cache` regression (why we stay
-  on 1.5.9) are documented in [`SPEC.md`](SPEC.md).
+- Engine caveats and the 6.23+ `Interface::interface_cache` regression (shimmed
+  in-repo) are documented in [`SPEC.md`](SPEC.md).
 
 ## Install & verify
 
 ```sh
-uv sync                          # Python 3.11-3.12, resolves itis-dakota==1.5.9
-uv run itis-sumo validate        # engine probe (expect: Version 1.5.9)
+uv sync                          # Python 3.12-3.14, resolves itis-dakota==6.24.13
+uv run itis-sumo validate        # engine probe (expect: Version 6.24.13)
 uv run pytest                    # full suite, standalone
 uv run python examples/headless_smoke.py   # surrogate -> CV -> Sobol
 ```

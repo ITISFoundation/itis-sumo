@@ -117,10 +117,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # itis-dakota 1.5.9 ships cp311/cp312 wheels only, so the matrix stops
-        # at 3.12 (same as the engine pin in pyproject.toml). The matrix is
-        # revisited when the Python floor moves.
-        python-version: ["3.11", "3.12"]
+        # Engine wheel matrix (itis-dakota 6.24.13) = cp312-cp314, same as
+        # requires-python: every leg must resolve.
+        python-version: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -148,9 +147,34 @@ jobs:
       # CODECOV_TOKEN can only be provisioned by an ITISFoundation org admin.
       # Re-enable once CODECOV_TOKEN is added as a repo secret (see issue).
       # - name: Upload coverage to Codecov
-      #   if: matrix.python-version == '3.12'
+      #   if: matrix.python-version == '3.13'
       #   uses: codecov/codecov-action@v5
       #   with:
       #     files: ./coverage.xml
       #     fail_ci_if_error: true
       #     disable_search: true
+
+  # Windows platform proof: 6.24.13 is the first itis-dakota release shipping
+  # win_amd64 wheels. Single 3.14 leg -- also proves the cp314 win wheel installs
+  # and the spawn start-method path works (fork-only mock runner tests self-skip
+  # there, V50gm). Coverage reporting stays on Linux.
+  tests-windows:
+    runs-on: windows-latest
+    needs:
+      - detect_changes
+      - prek
+    if: needs.detect_changes.outputs.py == 'true' || needs.detect_changes.outputs.ci == 'true'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Resolve dependencies
+        run: uv sync --all-extras --dev --python 3.14
+
+      - name: Run tests
+        run: uv run --python 3.14 pytest

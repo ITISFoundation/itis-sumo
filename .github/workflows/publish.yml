@@ -69,18 +69,16 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
 
-      # The engine pin (itis-dakota==1.5.9) is no longer resolvable from the
-      # package index (its files only remain reachable through uv.lock's direct
-      # URLs), so `pip install <wheel>` cannot resolve the wheel's own
-      # dependencies. Install the locked environment, then swap the editable
-      # project for the built wheel and run the tests against that.
-      - name: Install wheel into the locked environment and run tests
+      # Install the built wheel with its own dependencies (the engine pin
+      # resolves from the index) and run the suite against it, so the tests
+      # exercise the artifact, not the source tree.
+      - name: Install wheel and run tests
         run: |
           set -euo pipefail
-          uv sync --locked --dev --python 3.12
+          uv venv --python 3.13
           wheel="$(find dist -maxdepth 1 -name '*.whl' -print -quit)"
-          uv pip install --no-deps --reinstall "$wheel"
-          uv run --no-sync pytest
+          uv pip install "$wheel" pytest pytest-cov
+          uv run --no-project pytest
 
 
   # Configure Trusted Publishers for this workflow in both package indexes:

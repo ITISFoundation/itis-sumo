@@ -7,13 +7,17 @@ name = "itis-sumo"
 version = "0.1.0"
 description = "MetaModeling (Surrogate Model) core: build, evaluate, cross-validate surrogates + UQ + sampling, headless or embedded"
 readme = "README.md"
-requires-python = ">=3.11"
+# The 6.24.13 engine wheel matrix is cp312-cp314 (6.24.8 dropped cp311, cp314
+# wheels exist only in 6.24.x) -> floor 3.12, ceiling lifted for 3.14.
+requires-python = ">=3.12,<3.15"
 license = { text = "MIT" }
 dependencies = [
-    # Pinned to itis-dakota==1.5.9 (Dakota 6.20). Stay
-    # here until the 6.23+ `Interface::interface_cache()` regression on
-    # interface-less surrogate confs is resolved (see SPEC §T T16mo).
-    "itis-dakota==1.5.9",
+    # itis-dakota==6.24.13: first 6.24.x shipping win_amd64 wheels -> Windows is
+    # a supported platform; crosses the 6.24.8 cp311 drop (py floor 3.12). The
+    # 6.23+ `interface_cache` regression (SPEC R5) is still upstream and stays
+    # shimmed in-repo via `add_r5_interface_cache_workaround()` in
+    # config/funs_create_dakota_conf.py.
+    "itis-dakota==6.24.13",
     "numpy>=2.0",
     "pandas>=2.2",
     "pydantic>=2.0",

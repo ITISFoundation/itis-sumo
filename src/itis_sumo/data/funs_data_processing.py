@@ -5,7 +5,7 @@ import os
 import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Literal, TypeVar, overload
+from typing import Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -489,9 +489,6 @@ def create_manual_uq_samples(
     return samples
 
 
-T = TypeVar("T")
-
-
 @overload
 def sanitize_varnames(input_data: str) -> str: ...
 
@@ -501,7 +498,7 @@ def sanitize_varnames(input_data: list[str]) -> list[str]: ...
 
 
 @overload
-def sanitize_varnames(input_data: dict[str, T]) -> dict[str, T]: ...
+def sanitize_varnames[T](input_data: dict[str, T]) -> dict[str, T]: ...
 
 
 @overload

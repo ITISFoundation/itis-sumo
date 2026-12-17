@@ -9,11 +9,12 @@ Standalone pkg `itis-sumo` (SuMo = Surrogate Model): MetaModeling core in one wh
 - engine ! itis-dakota wheel `dakota.environment.study(input_string=...)`; ⊥ subprocess `dakota` bin, ⊥ vendor surfpack
 - v1 config ! NIDR string composers (proven); JSON/pydantic seam later (Dakota 6.24 experimental)
 - utils ! `validate_dakota_installation()`, `get_dakota_version()`, `validate` CLI, config sanity-guard; ⊥ subprocess `DakotaProject`
-- deps ! itis-dakota==1.5.9 (Dakota 6.20, stay until T16mo resolves the 6.23+ `interface_cache` regression — R5), numpy, pandas, scipy; scikit-learn ⊥ KFold only
+- deps ! itis-dakota==6.24.13 (Dakota 6.24; first 6.24.x with win_amd64 wheels, cp312–314; the 6.23+ `interface_cache` regression R5 is shimmed in-repo via `add_r5_interface_cache_workaround()`, ⊥ waiting on upstream), numpy, pandas, scipy; scikit-learn ⊥ KFold only
 - py.typed; `src/` layout; docs MkDocs + headless notebook; tests standalone ⊥ flask/osparc
 - versioning single-source; uv + pip-compile pins; Conventional Commits
 - E1: artifacts keyed server `sumo_model_id` (uuid); metadata sidecar `{id}.metadata.json`; ⊥ user-supplied path/prefix keys (traversal)
-- py ! 3.11 (1.5.9 ships no cp313 wheel); 3.13 only via T16mo rung 1 (1.5.11 cp313) or rung 2 (6.24)
+- py ! 3.12–3.14 (`requires-python >=3.12,<3.15`): 6.24.8 dropped cp311 wheels, 6.24.13 is the first 6.24.x with win_amd64 → Windows ! supported
+- mp ! `future_exec` ProcessPoolExecutor ! explicit `mp_context` (fork on POSIX, spawn on Windows) — py3.14 flipped the Linux default to forkserver (V50gm)
 
 ## §I
 - wheel: `dakota.environment.study`, `study.execute()` (⊖ `dakota.surrogates` until wheel bump, R4)
