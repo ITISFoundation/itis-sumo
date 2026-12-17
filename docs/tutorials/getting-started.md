@@ -8,8 +8,8 @@ runs as a CI smoke test.
 ## 1. Install
 
 ```sh
-uv sync                          # Python 3.12-3.14; resolves itis-dakota==6.24.13
-uv run itis-sumo validate        # engine probe (expect: Version 6.24.13)
+uv sync                          
+uv run itis-sumo validate        # engine probe (checks the engine is available)
 ```
 
 !!! warning "Engine gate"

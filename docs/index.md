@@ -32,8 +32,7 @@ site.
 <div class="grid cards" markdown>
 
 - :material-flask-outline: __Train surrogates__
-  Build GP / polynomial surrogates on simulation data — in-process via the
-  Dakota wheel, no shell-outs.
+  Build GP / polynomial surrogates from your simulation data.
 
 - :material-chart-line: __Quantify sensitivity__
   Sobol' indices and UQ propagation with `scipy.stats`, on top of your
@@ -51,7 +50,7 @@ site.
   after, via `DataPreprocessor`.
 
 - :material-book-open-page-variant: __Worked examples__
-  Real Dakota fits validated against closed-form analytical solutions, with
+  Real fits validated against closed-form analytical solutions, with
   figures.
 
 </div>
