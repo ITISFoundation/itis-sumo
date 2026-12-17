@@ -44,6 +44,20 @@ Or run all hooks on demand without installing them:
 uvx prek run --all-files
 ```
 
+### Version channels and releases
+
+Package versions are single-sourced in `pyproject.toml`:
+
+- `develop`: alpha versions (`aN`), published to TestPyPI.
+- `main`: stable versions, published to PyPI.
+
+PR CI checks that the proposed version matches its target branch and is newer
+than the existing git tags under PEP 440 ordering. On develop PRs the alpha
+counter is bumped automatically. After a non-docs merge to `develop` or `main`,
+CI creates the matching `v<version>` tag and dispatches the `Publish` workflow
+(build, verify the built wheel, trusted publishing, and a GitHub release for
+stable versions). The channel rules live in `scripts/release_channel.py`.
+
 ## Package layout
 
 ```
