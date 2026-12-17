@@ -5,6 +5,9 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  # Manual run on any branch (e.g. the *-clean review branches, which the push
+  # trigger does not cover). Runs every job against the whole tree.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,6 +28,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "py=true" >> "$GITHUB_OUTPUT"
+            echo "ci=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             base_sha="${{ github.event.pull_request.base.sha }}"
@@ -80,6 +89,12 @@ jobs:
         run: |
           set -euo pipefail
 
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            uv run ruff check
+            uv run ruff format --check
+            exit 0
+          fi
+
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             base_sha="${{ github.event.pull_request.base.sha }}"
             head_sha="${{ github.event.pull_request.head.sha }}"
@@ -117,7 +132,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Engine wheel matrix (itis-dakota 6.24.13) = cp312-cp314, same as
+        # Engine wheel matrix (itis-dakota 6.24.19) = cp312-cp314, same as
         # requires-python: every leg must resolve.
         python-version: ["3.12", "3.13", "3.14"]
     steps:
@@ -154,16 +169,19 @@ jobs:
       #     fail_ci_if_error: true
       #     disable_search: true
 
-  # Windows platform proof: 6.24.13 is the first itis-dakota release shipping
-  # win_amd64 wheels. Single 3.14 leg -- also proves the cp314 win wheel installs
-  # and the spawn start-method path works (fork-only mock runner tests self-skip
-  # there, V50gm). Coverage reporting stays on Linux.
+  # Windows platform proof: itis-dakota ships win_amd64 wheels (cp312-cp314), so
+  # the Windows legs mirror the Linux matrix. Coverage reporting stays on Linux;
+  # fork-only mock runner tests self-skip here (V50gm).
   tests-windows:
     runs-on: windows-latest
     needs:
       - detect_changes
       - prek
     if: needs.detect_changes.outputs.py == 'true' || needs.detect_changes.outputs.ci == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
     defaults:
       run:
         shell: bash
@@ -174,7 +192,7 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
 
       - name: Resolve dependencies
-        run: uv sync --all-extras --dev --python 3.14
+        run: uv sync --all-extras --dev --python "${{ matrix.python-version }}"
 
       - name: Run tests
-        run: uv run --python 3.14 pytest
+        run: uv run --python "${{ matrix.python-version }}" pytest

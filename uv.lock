@@ -108,28 +108,25 @@ wheels = [
 
 [[package]]
 name = "itis-dakota"
-version = "6.24.13"
+version = "6.24.19"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/64/be/47a9ccb6d956b5e0f6d620ef7a308ee70c3b217ee03362dc3eb018d861dc/itis_dakota-6.24.13-cp312-cp312-macosx_15_0_arm64.whl", hash = "sha256:276b1199f57710e51a931ebea3561e7075b64e55a4bddc76d1b23abfb9ca6325", size = 26912480, upload-time = "2026-10-06T14:34:38.866Z" },
-    { url = "https://files.pythonhosted.org/packages/13/bb/d9f6adeba7298ef4957326f03bab44fcf706ad725ad5a71e2c9a54995594/itis_dakota-6.24.13-cp312-cp312-macosx_15_0_x86_64.whl", hash = "sha256:35d0115a34497ce7de19134b80f4ddfc19f533c86fad916cd97390b0c112c3a8", size = 31849191, upload-time = "2026-10-06T14:34:42.401Z" },
-    { url = "https://files.pythonhosted.org/packages/11/cb/0c31c54ecee62726b4ddf872415300f44c8dfb941ddf44a6dfc828fd2a8e/itis_dakota-6.24.13-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:9b6719d629fef408ce2f394cdb3b95170a0caa08cda0cfbd2a9ae9d09919d0b7", size = 33682808, upload-time = "2026-10-06T14:34:45.505Z" },
-    { url = "https://files.pythonhosted.org/packages/3a/b8/cf56ae0ccacd259f0f263b42995ccf6c9133cbb4ed5c212b2de3d4112e6b/itis_dakota-6.24.13-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:de4a58458e53846f5280aab20cc939b36b58487e595bfec5450ee576ea3c7500", size = 36924015, upload-time = "2026-10-06T14:34:49.479Z" },
-    { url = "https://files.pythonhosted.org/packages/f2/16/d13134a5cb976116ecb54d7c787d348b0e4b483088c6ac898c7cb54b6872/itis_dakota-6.24.13-cp312-cp312-win_amd64.whl", hash = "sha256:ebfc8493af1f7bc45e13812e0cc3ae22b582a8c0e12154ace1d9e1018d748714", size = 84870516, upload-time = "2026-10-06T14:34:55.201Z" },
-    { url = "https://files.pythonhosted.org/packages/22/10/6fded16c65482846f2a8d41b59fd25e441b10bec43e67cb322f2724f0898/itis_dakota-6.24.13-cp313-cp313-macosx_15_0_arm64.whl", hash = "sha256:b0015b8bdb82e8abdc2d27713c73de97000e4f95aa916500006065900b73955c", size = 26912603, upload-time = "2026-10-06T14:34:59.015Z" },
-    { url = "https://files.pythonhosted.org/packages/22/76/cabbdea23c49e02f11cc299f948c7e71a8606222f2e7cb3a449d212c0370/itis_dakota-6.24.13-cp313-cp313-macosx_15_0_x86_64.whl", hash = "sha256:b8cfc6a9dfc62df668c653c6bab8044b2428be614c9affec30dda0973b98f50c", size = 31834833, upload-time = "2026-10-06T14:35:02.566Z" },
-    { url = "https://files.pythonhosted.org/packages/3d/c2/e892f012ccd4fccd0d8715aac7fc3cdda75a7fe273f027b6a3ad21639fbc/itis_dakota-6.24.13-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:6e76432ba0e7fb12bd957f798c2119c47932bb38f5e4afd8d9bfc16e915ed456", size = 33620724, upload-time = "2026-10-06T14:35:06.249Z" },
-    { url = "https://files.pythonhosted.org/packages/19/d3/354854a1bf2a6bd08c6ec03129dff324a8a5943ea9b3f33f4c127cabb586/itis_dakota-6.24.13-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:837df890d903cd754494db0ad047f5efea9a1309fa1e2c2b8bd8cf0007f42010", size = 36832151, upload-time = "2026-10-06T14:35:09.912Z" },
-    { url = "https://files.pythonhosted.org/packages/d8/7d/559bfa7ca32560c03e97fee9331a9f8bfd3940bad541b6b7e1e7b6959568/itis_dakota-6.24.13-cp313-cp313-win_amd64.whl", hash = "sha256:c45342fd80f3efd4544df2688fdb303fa83d1936f865e0dd6833afcbcee0ef8f", size = 84871689, upload-time = "2026-10-06T14:35:15.204Z" },
-    { url = "https://files.pythonhosted.org/packages/0a/47/c53fe17d2f75fba5148c95f80f0ee5c06bd64233d3e232e2213502feb43c/itis_dakota-6.24.13-cp314-cp314-macosx_15_0_arm64.whl", hash = "sha256:3deaacb6917600322247c39a6e928900ff21f1bc496b2c98eb7b63ea4d529856", size = 26912723, upload-time = "2026-10-06T14:35:18.969Z" },
-    { url = "https://files.pythonhosted.org/packages/c9/34/431018df2783ffe24309dae6ec3167155e8528dc69014d0ee685af00b6ee/itis_dakota-6.24.13-cp314-cp314-macosx_15_0_x86_64.whl", hash = "sha256:2af1375f6dda387209b0df3046e10d88cd3551a6f891e6d44d5a46533d5173ba", size = 31830044, upload-time = "2026-10-06T14:35:23.232Z" },
-    { url = "https://files.pythonhosted.org/packages/8f/28/929f3246aa6c18f3b4b986d7026363204db7f601a22c4f9853ac7279f594/itis_dakota-6.24.13-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:e9d5f932828ea9849efc7a8e16db9c9089eabc7b3ee6fe1f96a0b6b695ae13d9", size = 33757868, upload-time = "2026-10-06T14:35:27.016Z" },
-    { url = "https://files.pythonhosted.org/packages/03/b2/333421ac9101579e71068b4942809ef5dea2daa55a8badc644593da35a72/itis_dakota-6.24.13-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:a21de3fd67b7ea26228d9320602c4e2017c6751d768d989ad060aa57fa33cac3", size = 36960210, upload-time = "2026-10-06T14:35:30.638Z" },
-    { url = "https://files.pythonhosted.org/packages/9f/62/6b665ee8756ebfb029c96df77c3d5c8022b76e1780e4167a9d6199008c0b/itis_dakota-6.24.13-cp314-cp314-win_amd64.whl", hash = "sha256:f231aa0de26e5ed2a16ab6402bf2e92b73d6d71ae4b96f0dd45df0d4cde23db7", size = 87369667, upload-time = "2026-10-06T14:35:36.793Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/ff/2cb2bd07e70651552f91d4c40ff933abb1395e5c76bf4da25e9ba6426c3e/itis_dakota-6.24.19-cp312-cp312-macosx_15_0_arm64.whl", hash = "sha256:86a9ff2c53dd85d1ba27f5f551f8df333aa54b0934d4ba0d8dac3290b8358158", size = 26988356, upload-time = "2026-12-16T13:28:58.344Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/a4/dbf512329d84b1037376ac970d4d03a2bd9be0f21e263e2ec261b6b2f1ba/itis_dakota-6.24.19-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:194310ccec14b55cd6745cbc03ecd42ca8936f827fa5da2584d3d7326cdb6eb7", size = 33683121, upload-time = "2026-12-16T13:29:01.425Z" },
+    { url = "https://files.pythonhosted.org/packages/35/54/53c77687cba09da9d2c466708c9147f959436438ff894428d7395f7e6970/itis_dakota-6.24.19-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:13de7bacb0ce4cc8fef40e641845db572bf87a09c391b211207dc93ee6e363c1", size = 36924420, upload-time = "2026-12-16T13:29:04.835Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/fd/b4a584cd44d0ef96a72eff35879c3dd5dc52c51b515c3d0bae5172551584/itis_dakota-6.24.19-cp312-cp312-win_amd64.whl", hash = "sha256:35ddda5de7e3ff4e4789d0d39d39da2ab38dad04f24e607943822e3a5f514af5", size = 39396811, upload-time = "2026-12-16T13:29:08.67Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/a6/44d6dd6ee3cbfd324ab6c0dd5204c370172a44c129b21f966d558e4d926e/itis_dakota-6.24.19-cp313-cp313-macosx_15_0_arm64.whl", hash = "sha256:31e1a9a2bf4173b3b814e5dd606372b85611d5350207cb6bca5a1381a06caabc", size = 26987227, upload-time = "2026-12-16T13:29:11.881Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/76/dd08eb9a6b2773857cf0c5d4c920b90db61f6493749e859f8a809ccce1a0/itis_dakota-6.24.19-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:5ff06194053031f7735b7da8a14d139fc5e0fafb782ebde801874afeccaf545c", size = 33621159, upload-time = "2026-12-16T13:29:15.339Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/20/489567d504b7b7bcc83978fe45c9b0b555ffd99d2d062a3a80d6df2bbde4/itis_dakota-6.24.19-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:0858074c0f718dd871e8279ff5a1592a666ab40f19ac50bf0ce77afae3b6f780", size = 36832553, upload-time = "2026-12-16T13:29:18.683Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/ac/7ffaebb6908f16aa3129d3bbe31d2a582dd435dd1db4eed7b5f9f8562a2a/itis_dakota-6.24.19-cp313-cp313-win_amd64.whl", hash = "sha256:3f2a442086deaec83c29b1312402842c52655acc56b28ba6c5a2d56805803f14", size = 39398142, upload-time = "2026-12-16T13:29:22.223Z" },
+    { url = "https://files.pythonhosted.org/packages/25/dd/a905fa68f1665baa5c32114f32b75f9f399a98f8bb64050180cf63e14942/itis_dakota-6.24.19-cp314-cp314-macosx_15_0_arm64.whl", hash = "sha256:41fc7ba266cf175173c34026172baa013696364f043b0984b343550d60dcb17f", size = 26987013, upload-time = "2026-12-16T13:29:26.091Z" },
+    { url = "https://files.pythonhosted.org/packages/16/52/bd42eb91a36ebdd8f8f874822a0d298a18222c20f16ab9f02daa7cb96dab/itis_dakota-6.24.19-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:80101ab704e75263d8e73718f928479ce3a1cce1f39f5c7fc9bd5b6b4d4317be", size = 33779700, upload-time = "2026-12-16T13:29:29.423Z" },
+    { url = "https://files.pythonhosted.org/packages/da/6c/b983ec6fd0979fd15629a97370cfe30a606a8fb00bb3955318669865d0fa/itis_dakota-6.24.19-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:de97893de111c8c7dbb322ac5f87aa3535a91271e8c6eda7fcaef88534cf712e", size = 36983573, upload-time = "2026-12-16T13:29:33.161Z" },
+    { url = "https://files.pythonhosted.org/packages/26/9a/6dace94d982e891390b1ffe8f00b44ebf7e269faffd9ea8f8d7f2dd91324/itis_dakota-6.24.19-cp314-cp314-win_amd64.whl", hash = "sha256:a69483c36a69402fcb0bc4da0cc393e0af3feb2bd6577e3caee5a98821de555c", size = 40551977, upload-time = "2026-12-16T13:29:37Z" },
 ]
 
 [[package]]
@@ -154,7 +151,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "itis-dakota", specifier = "==6.24.13" },
+    { name = "itis-dakota", specifier = "==6.24.19" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "pydantic", specifier = ">=2.0" },

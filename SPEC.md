@@ -9,7 +9,7 @@ Standalone pkg `itis-sumo` (SuMo = Surrogate Model): MetaModeling core in one wh
 - engine ! itis-dakota wheel `dakota.environment.study(input_string=...)`; ⊥ subprocess `dakota` bin, ⊥ vendor surfpack
 - v1 config ! NIDR string composers (proven); JSON/pydantic seam later (Dakota 6.24 experimental)
 - utils ! `validate_dakota_installation()`, `get_dakota_version()`, `validate` CLI, config sanity-guard; ⊥ subprocess `DakotaProject`
-- deps ! itis-dakota==6.24.13 (Dakota 6.24; first 6.24.x with win_amd64 wheels, cp312–314; the 6.23+ `interface_cache` regression R5 is shimmed in-repo via `add_r5_interface_cache_workaround()`, ⊥ waiting on upstream), numpy, pandas, scipy only
+- deps ! itis-dakota==6.24.19 (Dakota 6.24; latest 6.24.x, cp312–314 on linux/mac/win_amd64 (win wheels since 6.24.13); the 6.23+ `interface_cache` regression R5 is shimmed in-repo via `add_r5_interface_cache_workaround()`, ⊥ waiting on upstream), numpy, pandas, scipy only
 - py.typed; `src/` layout; docs MkDocs + headless notebook; tests standalone ⊥ flask/osparc
 - versioning single-source; uv + pip-compile pins; Conventional Commits
 - E1: artifacts keyed server `sumo_model_id` (uuid); metadata sidecar `{id}.metadata.json`; ⊥ user-supplied path/prefix keys (traversal)
