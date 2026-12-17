@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Command-line interface for itis-sumo."""
+"""Command-line interface for itis-sumo (recycled from itis_dakota_projects)."""
 
 import argparse
 import sys

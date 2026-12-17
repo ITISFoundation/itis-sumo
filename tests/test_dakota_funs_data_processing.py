@@ -1,4 +1,4 @@
-"""Tests for itis_sumo.funs_data_processing pure helper functions."""
+"""Tests for itis_sumo.data.funs_data_processing pure helper functions."""
 
 import re
 
@@ -183,6 +183,65 @@ def test_create_manual_uq_samples_constant():
 def test_create_manual_uq_samples_unsupported_distribution_raises():
     with pytest.raises(ValueError, match="Unsupported distribution type"):
         create_manual_uq_samples(["x"], {"x": {"distribution": "lognormal"}}, num_samples=3, seed=1)
+
+
+def test_create_manual_uq_samples_log_scale_is_log_uniform_in_original_units():
+    samples = create_manual_uq_samples(
+        ["x"],
+        {"x": {"distribution": "uniform", "min": 1.0, "max": 100.0, "log_scale": True}},
+        num_samples=2000,
+        seed=3,
+    )
+    values = np.asarray(samples["x"])
+    # Returned in the caller's original units, but uniform in log10 space: the
+    # geometric mean sits at the midpoint of the log range (~10), well below the
+    # arithmetic midpoint (~50.5) a linear draw would centre on.
+    assert values.min() >= 1.0 and values.max() <= 100.0
+    geometric_mean = float(np.exp(np.log(values).mean()))
+    assert geometric_mean == pytest.approx(10.0, rel=0.15)
+    assert float(values.mean()) < 50.0  # skewed toward the low end, unlike linear
+
+
+def test_create_manual_uq_samples_log_scale_normal_draws_lognormal():
+    # Flipped by B19ps/V46rn: log+normal used to be rejected; now mu/sigma
+    # parameterize the ln-space distribution -- raw draws are lognormal and
+    # positive, and ln(draws) recovers N(mu, sigma).
+    values = np.array(
+        create_manual_uq_samples(
+            ["x"],
+            {
+                "x": {
+                    "distribution": "normal",
+                    "mean": 1.0,
+                    "std": 0.1,
+                    "log_scale": True,
+                }
+            },
+            num_samples=2000,
+            seed=1,
+        )["x"]
+    )
+    assert (values > 0.0).all()
+    ln_values = np.log(values)
+    assert abs(float(ln_values.mean()) - 1.0) < 0.05
+    assert abs(float(ln_values.std()) - 0.1) < 0.05
+
+
+def test_create_manual_uq_samples_log_scale_rejects_non_positive_bound():
+    with pytest.raises(ValueError, match="strictly positive"):
+        create_manual_uq_samples(
+            ["x"],
+            {
+                "x": {
+                    "distribution": "uniform",
+                    "min": 0.0,
+                    "max": 5.0,
+                    "log_scale": True,
+                }
+            },
+            num_samples=5,
+            seed=1,
+        )
 
 
 class TestCreateManualUqSamplesSeedReproducibility:

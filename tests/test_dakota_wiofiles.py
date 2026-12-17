@@ -1,4 +1,4 @@
-"""Tests for itis_sumo.wiofiles (fd-level stdout/stderr capture)."""
+"""Tests for itis_sumo.core.wiofiles (fd-level stdout/stderr capture)."""
 
 import os
 

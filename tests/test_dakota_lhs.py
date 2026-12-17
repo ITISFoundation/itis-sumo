@@ -1,4 +1,4 @@
-"""Tests for itis_sumo.lhs (Latin Hypercube Sampling)."""
+"""Tests for itis_sumo.sampling.lhs (Latin Hypercube Sampling)."""
 
 import numpy as np
 import pytest

@@ -1,6 +1,6 @@
-"""Tests for `itis_sumo.dakota_object`.
+"""Tests for `itis_sumo.core.dakota_object`.
 
-Regression coverage: Dakota execution failures used to
+Regression coverage for B16: Dakota execution failures used to
 raise Dakota's own generic exception (e.g. "Dakota aborted: Unknown error 254")
 without ever reading back the captured stdout/stderr, discarding the real
 diagnostic message that explains *why* Dakota aborted.
@@ -21,10 +21,10 @@ from itis_sumo.core.dakota_object import (
 )
 
 # V50gm/B22wk: the future_exec tests mock `dakenv.study` in the pytest process;
-# under fork the mock reaches the engine worker (the child inherits it). Without
-# fork (Windows, or a future interpreter default change) the worker re-imports
-# real modules, the mock never crosses, and the REAL engine would parse the dummy
-# conf -- skip honestly.
+# under fork the mock reaches the engine worker (pickling ships a reference, the
+# child's inheritance carries the mock). Without fork (Windows, or a future
+# interpreter default change) the worker re-imports real modules, the mock never
+# crosses, and the REAL engine would parse the dummy conf — skip honestly.
 requires_fork = pytest.mark.skipif(
     "fork" not in multiprocessing.get_all_start_methods(),
     reason="future_exec mock-injection contract holds only under fork (V50gm)",
@@ -145,7 +145,7 @@ def test_dak_exec_static_failure_raises_with_captured_diagnostics(monkeypatch, t
 def test_dak_exec_static_construction_failure_raises_with_captured_diagnostics(
     monkeypatch, tmp_path, capfd
 ):
-    """Regression: a Dakota abort during `dakenv.study(...)`
+    """Regression (B17): a Dakota abort during `dakenv.study(...)`
     construction (e.g. NIDR rejecting `seed = 0`) must also be captured/enriched,
     not just aborts raised from `study.execute()`."""
     monkeypatch.chdir(tmp_path)
