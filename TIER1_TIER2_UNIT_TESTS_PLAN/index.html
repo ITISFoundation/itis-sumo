@@ -1,0 +1,1828 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Headless surrogate-modeling (SuMo) core — build, evaluate, cross-validate, and interrogate surrogate models">
+      
+      
+      
+        <link rel="canonical" href="https://itisfoundation.github.io/itis-sumo/TIER1_TIER2_UNIT_TESTS_PLAN/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Tier 1, 2 & 3: Tests for itis-sumo - itis-sumo</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/css/workflow.css">
+    
+      <link rel="stylesheet" href="../assets/css/fonts.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#tier-1-2-3-tests-for-itis-sumo" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="itis-sumo" class="md-header__button md-logo" aria-label="itis-sumo" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            itis-sumo
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Tier 1, 2 &amp; 3: Tests for itis-sumo
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ITISFoundation/itis-sumo" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../tutorials/getting-started/" class="md-tabs__link">
+          
+  
+  
+  Quick Start
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../how-to/cross-validate/" class="md-tabs__link">
+          
+  
+  
+  Workflows
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../explanation/surrogate-modeling/" class="md-tabs__link">
+          
+  
+  
+  Background
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../about/" class="md-tabs__link">
+          
+  
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="itis-sumo" class="md-nav__button md-logo" aria-label="itis-sumo" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    itis-sumo
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ITISFoundation/itis-sumo" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quick Start
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worked examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflows
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/cross-validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-validate a surrogate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/sensitivity-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run a sensitivity analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/moga/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Find a Pareto front with MOGA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/preprocess/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preprocess data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consumer API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dakota engine core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config (NIDR composers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/sampling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sampling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/evaluate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Surrogate evaluation & cross-validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/sensitivity-uq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensitivity (Sobol) & UQ propagation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/moga/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MOGA optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/preprocess/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data preprocessing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/surrogate-modeling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why surrogate modeling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/gaussian-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How Gaussian Processes work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/porting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Provenance / Porting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spec (living design doc)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="tier-1-2-3-tests-for-itis-sumo">Tier 1, 2 &amp; 3: Tests for itis-sumo<a class="headerlink" href="#tier-1-2-3-tests-for-itis-sumo" title="Permanent link">&para;</a></h1>
+<h2 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h2>
+<p>Standard code-level tests for itis-sumo, organized around the actual metamodeling
+workflow it implements — <strong>LHS sampling → grid/axis sampling → surrogate model building →
+cross-validation → uncertainty quantification → (MOGA, deferred)</strong> — rather than by source file.</p>
+<ul>
+<li><strong>Tier 1 &amp; 2</strong> are pure/near-pure function tests and their mathematical invariants. They run fast,
+  need no Dakota execution, and are tagged <code>@pytest.mark.unit</code>.</li>
+<li><strong>Tier 3</strong> is new: it runs the real Dakota solver (not mocked) against small analytical functions
+  and checks the outputs match known answers. Tagged <code>@pytest.mark.analytical</code>, run as a distinct CI
+  step since each test spawns a real Dakota subprocess.</li>
+</ul>
+<p>None of this is the V&amp;V report (<code>docs/VERIFICATION_VALIDATION_PLAN.md</code>) — that remains a
+later, separate deliverable (full analytical test-function suite F1–F8, pass/fail tables, plots,
+MOGA). Tier 3 here is a narrow, report-free slice of that same idea, scoped to what's needed now.</p>
+<hr />
+<h2 id="tier-1-direct-unit-tests-no-dakota-dependency">Tier 1: Direct Unit Tests (No Dakota Dependency)<a class="headerlink" href="#tier-1-direct-unit-tests-no-dakota-dependency" title="Permanent link">&para;</a></h2>
+<h3 id="1-lhs-sampling-lhspy">1. LHS Sampling (<code>lhs.py</code>)<a class="headerlink" href="#1-lhs-sampling-lhspy" title="Permanent link">&para;</a></h3>
+<p><strong><code>lhs(n, k, method, seed) -&gt; np.ndarray</code></strong>
+- Output shape: <code>(k, n)</code> — k samples, n dimensions
+- Values in <code>[0, 1]</code>
+- <strong>Stratification</strong>: each column has exactly one sample in each interval <code>[i/k, (i+1)/k]</code>
+- <strong>Reproducibility</strong>: same seed → identical output
+- <strong>Maximin</strong>: <code>_lhsmaximin</code> produces larger min pairwise distance than <code>_lhsclassic</code>
+- <strong>Correlation</strong>: <code>_lhscorrelate</code> produces smaller max off-diagonal correlation than <code>_lhsclassic</code>
+- <strong>Centered</strong>: all values at interval midpoints <code>(i + 0.5) / k</code></p>
+<h3 id="2-grid-axis-sweep-sampling-funs_data_processingpy">2. Grid &amp; Axis Sweep Sampling (<code>funs_data_processing.py</code>)<a class="headerlink" href="#2-grid-axis-sweep-sampling-funs_data_processingpy" title="Permanent link">&para;</a></h3>
+<p><strong><code>create_grid_samples(run_dir, grid_vars, input_vars, mins, cut_values, maxs, n_points_per_dimension) -&gt; Path</code></strong>
+- 2D grid, 3 points per dim → 9 total points
+- 3D grid, 2 points per dim → 8 total points
+- Non-grid variables fixed at cut values
+- Output values within <code>[min, max]</code> bounds
+- File is written and readable</p>
+<p><strong><code>create_samples_along_axes(run_dir, data, input_vars, NSAMPLESPERVAR, cut_values) -&gt; Path</code></strong>
+- 2 input vars, 10 samples per var → 20 total points
+- Sweep variable varies linearly from min to max
+- Non-sweep variables fixed at cut value
+- Output file dimensions match expected count</p>
+<h3 id="3-surrogate-model-building-funs_create_dakota_confpy">3. Surrogate Model Building (<code>funs_create_dakota_conf.py</code>)<a class="headerlink" href="#3-surrogate-model-building-funs_create_dakota_confpy" title="Permanent link">&para;</a></h3>
+<p><strong><code>add_surrogate_model(training_samples_file) -&gt; str</code></strong>
+- Contains <code>gaussian_process surfpack</code>
+- Contains <code>import_build_points_file</code> with correct path
+- Contains <code>export_approx_points_file "predictions.dat"</code>
+- Contains <code>export_approx_variance_file "variances.dat"</code>
+- With <code>cross_validation_folds</code> set: contains <code>cross_validation folds = N</code> and <code>metrics</code></p>
+<p><strong><code>create_sumo_evaluation_conffile(build_file, samples_file, input_variables, output_responses) -&gt; str</code></strong>
+- Contains all expected blocks: environment, model, method, variables, responses
+- Variable count matches <code>input_variables</code>
+- Response descriptor matches <code>output_responses</code></p>
+<h3 id="4-cross-validation-funs_create_dakota_confpy-funs_evaluatepy">4. Cross-Validation (<code>funs_create_dakota_conf.py</code>, <code>funs_evaluate.py</code>)<a class="headerlink" href="#4-cross-validation-funs_create_dakota_confpy-funs_evaluatepy" title="Permanent link">&para;</a></h3>
+<p><strong><code>create_sumo_crossvalidation_conffile(...) -&gt; str</code></strong>
+- Contains <code>cross_validation</code> block with the requested fold count
+- Contains the expected metrics list (<code>root_mean_squared</code>, <code>sum_abs</code>, <code>mean_abs</code>, <code>max_abs</code>)</p>
+<p><strong><code>create_sumo_manual_crossvalidation_conffile(...) -&gt; str</code></strong>
+- Contains <code>import_build_points_file</code> referencing the training file
+- Correctly encodes the provided validation indices (fold-out points)</p>
+<p><strong><code>_parse_crossvalidation_outputlogs(log_output, N_CROSS_VALIDATION) -&gt; dict</code></strong>
+- Valid Dakota CV log output → correct RMSE, MAE, max_abs, sum_abs extraction
+- Empty log output → returns empty dict or "No surrogate quality metrics found"
+- Malformed log output → handled without crash
+- Multiple variables in log → correct per-variable extraction</p>
+<h3 id="5-uncertainty-quantification-funs_data_processingpy-funs_create_dakota_confpy">5. Uncertainty Quantification (<code>funs_data_processing.py</code>, <code>funs_create_dakota_conf.py</code>)<a class="headerlink" href="#5-uncertainty-quantification-funs_data_processingpy-funs_create_dakota_confpy" title="Permanent link">&para;</a></h3>
+<p><strong><code>create_manual_uq_samples(input_vars, distributions, num_samples, seed) -&gt; dict</code></strong>
+- Normal distribution: output mean ≈ input mean, output std ≈ input std (large N)
+- Uniform distribution: output range ≈ [min, max]
+- Constant distribution: all values equal to the constant
+- Mixed distributions: correct types per variable</p>
+<p><strong><code>get_bounds_uniform_distributions(input_vars, distributions) -&gt; tuple[list, list]</code></strong>
+- Correct lower/upper bounds from uniform distributions
+- Non-uniform distribution → raises ValueError</p>
+<p><strong><code>get_bounds_uniform_distribution(var, dist) -&gt; tuple[float, float]</code></strong>
+- Returns (min, max) for uniform
+- Non-uniform → raises ValueError</p>
+<p><strong><code>create_uq_propagation_conffile(...)</code></strong>
+- Contains <code>normal_uncertain</code> with correct means and std_deviations
+- Contains <code>lhs</code> sampling with correct sample count</p>
+<h3 id="6-data-filtering-preprocessing-funs_data_processingpy-data_preprocessor">6. Data Filtering / Preprocessing (<code>funs_data_processing.py</code>, <code>data_preprocessor/</code>)<a class="headerlink" href="#6-data-filtering-preprocessing-funs_data_processingpy-data_preprocessor" title="Permanent link">&para;</a></h3>
+<p>Supporting utility used across the workflow above, not a workflow stage on its own.</p>
+<p><strong><code>_filter_data(df, keep_idxs, filter_N_samples, filter_highest_N) -&gt; pd.DataFrame</code></strong>
+- <code>keep_idxs=[0,2,4]</code> → keeps rows 0, 2, 4
+- <code>filter_N_samples=3</code> → keeps first 3 rows
+- <code>filter_highest_N=2</code> → drops the 2 rows with the highest value in the target column
+- Invalid index (out of range) → handled gracefully
+- Empty filter criteria → returns original</p>
+<p><strong><code>DataPreprocessor</code></strong> — roundtrip fidelity (see Tier 2, P3/P6)</p>
+<h3 id="7-scale-semantics-helpers-funs_data_processingpy-api_sessionpy">7. Scale semantics helpers (<code>funs_data_processing.py</code>, <code>api/_session.py</code>)<a class="headerlink" href="#7-scale-semantics-helpers-funs_data_processingpy-api_sessionpy" title="Permanent link">&para;</a></h3>
+<p>The <code>unit→value</code> map shared by every value producer (SPEC V44ls/V45ls).</p>
+<p><strong><code>resolve_log_scale(var, dist_info) -&gt; bool</code></strong>
+- <code>log_scale=True</code> on a non-<code>uniform</code> entry → <code>ValueError</code> naming the variable
+- absent flag → <code>False</code> (linear default)</p>
+<p><strong><code>scale_distribution(minimum, maximum, *, scale)</code></strong>
+- <code>scale</code> is a REQUIRED keyword — omitting it raises <code>TypeError</code> (structural tripwire)
+- <code>"linear"</code> → <code>uniform(loc=min, scale=max-min)</code> (bit-identical to the pre-scale sampler math)
+- <code>"log"</code> → <code>loguniform(a=min, b=hi)</code>: geometric ppf/rvs, geometric mean at the log-midpoint
+- <code>min &lt;= 0</code> or <code>max &lt;= min</code> under log → <code>ValueError</code> ("strictly positive and increasing")
+- unknown scale string → <code>ValueError</code></p>
+<p><strong><code>scale_values(values, *, scale) -&gt; np.ndarray</code></strong>
+- <code>"log"</code> of any <code>&lt;= 0</code> → <code>ValueError("log scale is undefined...")</code>; otherwise <code>np.log</code>
+- <code>"linear"</code> → unchanged array</p>
+<p><strong><code>compute_correlation_indices(..., *, input_scales, output_scale)</code></strong>
+- scales required (tripwire test); log-reparametrized input shifts Pearson, leaves Spearman bit-identical</p>
+<p><strong><code>correlate_manual_uq_samples(...)</code> → <code>api.evaluate_correlations</code></strong>
+- MC→surrogate→correlate workflow (#470) with REQUIRED <code>input_scales</code>/<code>output_scale</code> (tripwire test); distributions must cover variables exactly; log variable requires a uniform (strictly-positive lower bound) or a normal (ln-space μ/σ, V46rn)</p>
+<p><strong><code>create_manual_uq_samples</code></strong> — <code>log_scale</code> uniform drawn log-uniform in original units; <code>log_scale</code> normal draws <code>exp(N(μ,σ))</code> (ln-space μ/σ, V46rn); log+constant and log+min≤0 refused</p>
+<p><strong><code>DataPreprocessor</code> log transform</strong> — <code>setup_log_transform</code>/fit/transform/inverse round-trip; delta-method <code>inverse_transform_output_std</code> (<code>tests/test_data_preprocessor.py::TestLogTransform</code>)</p>
+<hr />
+<h2 id="tier-2-property-based-invariant-tests">Tier 2: Property-Based / Invariant Tests<a class="headerlink" href="#tier-2-property-based-invariant-tests" title="Permanent link">&para;</a></h2>
+<p>These verify mathematical properties that must hold regardless of specific inputs.</p>
+<h3 id="p1-lhs-invariants">P1. LHS Invariants<a class="headerlink" href="#p1-lhs-invariants" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Stratification</strong>: for each column, <code>np.histogram(col, bins=k)</code> produces exactly 1 count per bin</li>
+<li><strong>Bounds</strong>: <code>0 ≤ lhs[i,j] ≤ 1</code> for all i, j</li>
+<li><strong>Permutation</strong>: each column is a permutation of its stratified intervals (no two points in the same interval for the same variable)</li>
+<li><strong>Maximin monotonicity</strong>: <code>_lhsmaximin</code> min distance ≥ <code>_lhsclassic</code> min distance (for same iter count)</li>
+</ul>
+<h3 id="p2-grid-sample-invariants">P2. Grid Sample Invariants<a class="headerlink" href="#p2-grid-sample-invariants" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Total points = <code>∏ n_points_per_dimension[i]</code> for grid variables</li>
+<li>All grid variable values within <code>[min, max]</code></li>
+<li>Non-grid variable values exactly equal to cut values</li>
+<li>For 2D grid: <code>np.meshgrid</code> consistency (row/column ordering matches reshaped output)</li>
+</ul>
+<h3 id="p3-axis-sweep-invariants">P3. Axis Sweep Invariants<a class="headerlink" href="#p3-axis-sweep-invariants" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Total points = <code>NSAMPLESPERVAR × len(input_vars)</code></li>
+<li>Sweep variable varies monotonically from min to max</li>
+<li>Non-sweep variables constant at cut value</li>
+<li>Sweep spacing is uniform (equal differences between consecutive points)</li>
+</ul>
+<h3 id="p4-datapreprocessor-roundtrip">P4. DataPreprocessor Roundtrip<a class="headerlink" href="#p4-datapreprocessor-roundtrip" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>inverse_transform(transform(df)) ≈ df</code> for any valid config (z-score or min-max)</li>
+<li>After z-score transform: column means ≈ 0, column stds ≈ 1</li>
+<li>After min-max transform: column ranges = [0, 1]</li>
+<li>With sign switching: roundtrip still exact</li>
+</ul>
+<h3 id="p5-normalization-invariants">P5. Normalization Invariants<a class="headerlink" href="#p5-normalization-invariants" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Z-score: <code>(x - mean) / std</code> produces mean ≈ 0, std ≈ 1 across a representative sample</li>
+<li>Min-max: <code>(x - min) / (max - min)</code> produces range [0, 1]</li>
+<li>Sign flip: negating a variable and then negating again returns original</li>
+</ul>
+<hr />
+<h2 id="tier-3-analytical-integration-tests-real-dakota">Tier 3: Analytical Integration Tests (Real Dakota)<a class="headerlink" href="#tier-3-analytical-integration-tests-real-dakota" title="Permanent link">&para;</a></h2>
+<p>Unlike Tiers 1–2, these run the <strong>real</strong> Dakota solver (<code>itis-dakota</code>, no mocking) end-to-end against
+small analytical functions with known closed-form answers, and assert the outputs match. This is the
+"give it inputs, check the outputs are what we expect" layer — a narrow, report-free precursor to the
+full <code>VERIFICATION_VALIDATION_PLAN.md</code> (which remains the later, separate deliverable: F1–F8 test
+functions, Categories A–H, pass/fail tables, plots, MOGA).</p>
+<p>Location: <code>tests/test_metamodeling_analytical.py</code>. All tests tagged <code>@pytest.mark.analytical</code>
+and excluded from the default <code>pytest -m "not analytical"</code> run (see Implementation) since each spawns a real
+Dakota subprocess.</p>
+<p><strong>Implementation note:</strong> <code>add_surrogate_model</code> only omits the <code>eval_id</code> tabular column when the
+training file path contains <code>"processed"</code> (<code>funs_create_dakota_conf.py:180</code>) — fixture files must be
+named e.g. <code>train_processed.txt</code>, matching the convention <code>funs_data_processing.py</code> already uses.</p>
+<p>Test IDs below mirror the categories/IDs in <code>VERIFICATION_VALIDATION_PLAN.md</code> (Categories B–F), so
+that document's Test Functions table and this one stay traceable to each other. Category A (LHS) and
+H (DataPreprocessor) are pure-Python and already covered by Tier 1/2; Category G (MOGA) is deferred
+(see below).</p>
+<p><strong>Category F implementation note:</strong> <code>propagate_uq</code>/<code>create_uq_propagation_conffile</code> (Dakota-native
+UQ, normal-uncertain only) is <strong>not called from any Flask route</strong> — <code>blueprints/dakota.py</code> only
+imports <code>evaluate_sumo*</code> functions from <code>funs_evaluate.py</code> (historical context from the original
+mmux_vite Flask app; itis-sumo has no Flask layer). The real, user-reachable UQ pathway is
+<code>POST /manual_uq_propagation_with_uncertainty</code>, which composes <code>create_manual_uq_samples</code>
+(<code>funs_data_processing.py</code> — supports <code>normal</code>/<code>uniform</code>/<code>constant</code> per-variable distributions) with
+<code>evaluate_sumo</code> and an erfinv-based predictive-uncertainty injection. Category F below tests <em>that</em>
+pathway, which is why F2 (uniform input) and F7 (mixed normal+uniform inputs) are included rather than
+excluded — the earlier assumption that non-normal inputs were unsupported was based on the wrong
+(unreachable) function.</p>
+<p><strong>Category B — Surrogate Model Accuracy</strong> (<code>evaluate_sumo</code>)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Pass criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>Exact interpolation at training points, <code>f(x) = 2x+1</code></td>
+<td><code>y_hat ≈ y_train</code> (tight tolerance)</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>Linear <code>f(x) = 2x + 1</code></td>
+<td>RMSE &lt; 1e-2, R² &gt; 0.99</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>Quadratic <code>f(x) = x²</code></td>
+<td>RMSE &lt; 1e-2, R² &gt; 0.99</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>Sinusoidal <code>f(x) = sin(x)</code> on <code>[0, 2π]</code></td>
+<td>RMSE &lt; 0.05, R² &gt; 0.95</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>Logarithmic <code>f(x) = ln(x)</code> on <code>[0.01, 2]</code></td>
+<td>RMSE &lt; 0.01 (eval points kept away from the boundary singularity — see test docstring)</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>Rosenbrock (2D), <code>N=100</code></td>
+<td>finite, non-trivial predictive std reported; normalized RMSE documents it's harder than the smooth cases above</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>Convergence: <code>sin(x)</code> over 3 periods, <code>N = 6, 15, 60</code></td>
+<td>RMSE strictly decreasing</td>
+</tr>
+<tr>
+<td>B8</td>
+<td>Predictive variance</td>
+<td>≈0 at training points; larger when extrapolating far outside the training domain</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Category C — Axis Sweep</strong> (<code>evaluate_sumo_along_axes</code>)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Pass criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>Linear <code>f(x,y) = 2x + 3y</code></td>
+<td>sweep-along-x slope ≈ 2, sweep-along-y slope ≈ 3 (within 5%)</td>
+</tr>
+<tr>
+<td>C2</td>
+<td><code>f(x,y) = sin(x) + y</code></td>
+<td>sweep along x (y fixed) RMSE &lt; 0.1 vs analytical</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>Non-default cut value</td>
+<td>sweep predictions match <code>f(x, cut_y)</code> elementwise</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Category D — Grid Evaluation</strong> (<code>evaluate_sumo_on_grid</code>)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Pass criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>Linear <code>f(x,y) = x + y</code></td>
+<td>sorted predicted values match sorted analytical values (see test docstring re: known grid reshape ordering quirk)</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Quadratic <code>f(x,y) = x² + y²</code></td>
+<td>same sorted-set comparison, RMSE &lt; 0.05</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Dimension consistency</td>
+<td><code>NSAMPLESPERVAR=10</code>, 2 grid vars → output shape <code>(10, 10)</code></td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Fixed non-grid variable</td>
+<td>3 inputs, 2 grid + 1 fixed; fixed var equals its cut value in all evaluations</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Asymmetric domain/function <code>f(x,y) = 2x + 5y</code></td>
+<td>elementwise match against <code>results[response][j][i] == f(x_lin[i], y_lin[j])</code> — resolves the reshape's own <code># ... Why???</code> comment empirically; D1/D2's sorted-set comparisons can't catch a transpose bug because their symmetric domains/functions make it invisible</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Category E — Cross-Validation</strong> (<code>evaluate_sumo_crossvalidation</code>, <code>evaluate_sumo_manual_crossvalidation</code>)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Pass criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Well-sampled linear <code>f(x) = 2x+1</code></td>
+<td>parsed RMSE &lt; 0.1</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Convergence: <code>sin(x)</code>, <code>N = 20, 50, 100</code></td>
+<td>RMSE(100) &lt; RMSE(20)</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>95% prediction interval coverage (manual CV)</td>
+<td>≥ 70% of held-out points within <code>y_hat ± 1.96·std_hat</code> (generous lower bound — small-N regime)</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Manual vs built-in CV agreement</td>
+<td>both RMSE &lt; 0.1 for the same well-sampled linear case</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Category F — UQ Propagation</strong> (<code>create_manual_uq_samples</code> + <code>evaluate_sumo</code> + erfinv injection,
+mirroring <code>flask_manual_uq_propagation_with_uncertainty</code> — see implementation note above)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Case</th>
+<th>Pass criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td><code>f(x) = 2x+1</code>, <code>x ~ N(0,1)</code></td>
+<td>mean ≈ 1, std ≈ 2 (within tolerance)</td>
+</tr>
+<tr>
+<td>F2</td>
+<td><code>f(x) = 2x+1</code>, <code>x ~ U(-3,3)</code></td>
+<td>mean ≈ 1, std ≈ √12 (within tolerance)</td>
+</tr>
+<tr>
+<td>F3</td>
+<td><code>f(x) = x²</code>, <code>x ~ N(0,1)</code> (→ χ²(1))</td>
+<td>mean ≈ 1, var ≈ 2 (within tolerance)</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Multi-input <code>f(x,y) = x+y</code>, <code>x,y ~ N(0,1)</code> iid</td>
+<td>mean ≈ 0, std ≈ √2</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Undersampled oscillation (<code>sin(x)</code>, <code>N=5</code>)</td>
+<td>documents a real miscalibration: RMSE &gt; 0.2 while reported <code>std_hat</code> stays &lt; 0.01 — undersampling here shows up as a biased/damped fit with a deceptively tight confidence band, not as legitimately wider ones (see test docstring for the two failed "sparse ⇒ wider" assumptions this replaced)</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Mixed <code>f(x,y) = x+y</code>, <code>x ~ N(0,1)</code>, <code>y ~ U(-1,1)</code></td>
+<td>mean ≈ 0, std ≈ √(4/3)</td>
+</tr>
+</tbody>
+</table>
+<p>MOGA (Category G equivalent) is out of scope for this tier — see Deferred section below.</p>
+<hr />
+<h2 id="deferred-moga-pareto-not-this-round">Deferred — MOGA / Pareto (not this round)<a class="headerlink" href="#deferred-moga-pareto-not-this-round" title="Permanent link">&para;</a></h2>
+<p>MOGA is lower priority for now. The following already exist and keep passing, but are grouped
+separately (bottom of their respective test files, under a <code>DEFERRED</code> banner) to signal they're not
+part of the current tailoring effort. No new work is planned here until MOGA is picked back up.</p>
+<p><strong><code>is_dominated(point, other_points) -&gt; bool</code></strong> (<code>funs_data_processing.py</code>)
+- Dominated / not dominated / self-dominance (reflexive, since the implementation uses <code>&gt;=</code>) / multi-objective cases</p>
+<p><strong><code>get_non_dominated_indices(data, optimized_vars, optimization_modes, sort_by_column) -&gt; list[int]</code></strong>
+- Known 2D Pareto front, maximization via sign-flip, all-points-on-front, single-point, mixed modes</p>
+<p><strong><code>create_moga_optimization_conffile(...)</code> / <code>add_moga_method(...)</code></strong> (<code>funs_create_dakota_conf.py</code>)
+- Contains <code>moga</code> method with correct parameters and variable bounds</p>
+<p><strong>Tier 2 — Pareto Dominance Invariants (P1, formerly)</strong>
+- Reflexivity, asymmetry, transitivity, non-dominated-set completeness/no-internal-domination, max-mode correctness</p>
+<p>When MOGA work resumes, extend Tier 3 with a Category-G-equivalent (Pareto front correctness,
+convergence, bound compliance) reusing <code>VERIFICATION_VALIDATION_PLAN.md</code>'s G1–G4.</p>
+<hr />
+<h2 id="implementation">Implementation<a class="headerlink" href="#implementation" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Framework</strong>: pytest (already configured in <code>pyproject.toml</code>)</li>
+<li><strong>Locations</strong>:</li>
+<li>Tier 1: <code>tests/test_unit_solver.py</code></li>
+<li>Tier 2: <code>tests/test_property_invariants.py</code></li>
+<li>Tier 3: <code>tests/test_metamodeling_analytical.py</code></li>
+<li><strong>Fixtures</strong>: use <code>tmp_path</code> for file I/O tests; no Dakota mocking needed anywhere (Tier 1/2 don't
+  touch Dakota at all; Tier 3 deliberately runs the real solver)</li>
+<li><strong>Parametrize</strong>: use <code>@pytest.mark.parametrize</code> for multi-case tests</li>
+<li><strong>Markers</strong>: <code>@pytest.mark.unit</code> for Tier 1/2, <code>@pytest.mark.analytical</code> for Tier 3</li>
+<li><strong>Running</strong>: <code>pytest -m "not analytical"</code> runs Tier 1/2 (fast, default); <code>pytest -m analytical</code>
+  runs Tier 3 separately since each test spawns a real Dakota subprocess</li>
+</ul>
+<h2 id="test-count-estimate">Test Count Estimate<a class="headerlink" href="#test-count-estimate" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LHS sampling</td>
+<td>~10</td>
+</tr>
+<tr>
+<td>Grid &amp; sweep sampling</td>
+<td>~8</td>
+</tr>
+<tr>
+<td>Surrogate model building</td>
+<td>~6</td>
+</tr>
+<tr>
+<td>Cross-validation (config + parsing)</td>
+<td>~9</td>
+</tr>
+<tr>
+<td>Uncertainty quantification</td>
+<td>~9</td>
+</tr>
+<tr>
+<td>Data filtering / preprocessing</td>
+<td>~9</td>
+</tr>
+<tr>
+<td>Property invariants (P1–P5)</td>
+<td>~19</td>
+</tr>
+<tr>
+<td>Deferred — MOGA / Pareto</td>
+<td>~14</td>
+</tr>
+<tr>
+<td><strong>Tier 1+2 total</strong></td>
+<td><strong>~84</strong></td>
+</tr>
+<tr>
+<td>Tier 3 — analytical integration (Categories B–F)</td>
+<td>~26</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      
+  <div class="md-copyright">
+    <div class="md-copyright__highlight sumo-footer-links">
+      <a href="https://itis.swiss/who-we-are/contact/" target="_blank" rel="noopener">Contact IT'IS</a>
+      <span class="sumo-footer-sep">&middot;</span>
+      <a href="https://itis.swiss" target="_blank" rel="noopener">IT'IS Website</a>
+      <span class="sumo-footer-sep">&middot;</span>
+      <a href="https://itis.swiss/who-we-are/" target="_blank" rel="noopener">About IT'IS</a>
+    </div>
+    <div class="md-copyright__highlight">
+      © IT'IS Foundation
+    </div>
+  </div>
+
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "content.code.copy", "content.code.annotate", "toc.integrate", "search.suggest", "search.highlight", "content.tabs.link"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

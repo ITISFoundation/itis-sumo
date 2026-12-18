@@ -1,0 +1,1641 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Headless surrogate-modeling (SuMo) core — build, evaluate, cross-validate, and interrogate surrogate models">
+      
+      
+      
+        <link rel="canonical" href="https://itisfoundation.github.io/itis-sumo/about/spec/">
+      
+      
+        <link rel="prev" href="../porting/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Spec (living design doc) - itis-sumo</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/workflow.css">
+    
+      <link rel="stylesheet" href="../../assets/css/fonts.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#spec" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="itis-sumo" class="md-header__button md-logo" aria-label="itis-sumo" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            itis-sumo
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Spec (living design doc)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ITISFoundation/itis-sumo" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tutorials/getting-started/" class="md-tabs__link">
+          
+  
+  
+  Quick Start
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../how-to/cross-validate/" class="md-tabs__link">
+          
+  
+  
+  Workflows
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../explanation/surrogate-modeling/" class="md-tabs__link">
+          
+  
+  
+  Background
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="itis-sumo" class="md-nav__button md-logo" aria-label="itis-sumo" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    itis-sumo
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ITISFoundation/itis-sumo" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quick Start
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worked examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflows
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-to/cross-validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-validate a surrogate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-to/sensitivity-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run a sensitivity analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-to/moga/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Find a Pareto front with MOGA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-to/preprocess/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preprocess data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consumer API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dakota engine core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config (NIDR composers)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/sampling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sampling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/evaluate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Surrogate evaluation & cross-validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/sensitivity-uq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensitivity (Sobol) & UQ propagation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/moga/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MOGA optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/preprocess/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data preprocessing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/surrogate-modeling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why surrogate modeling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explanation/gaussian-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How Gaussian Processes work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../porting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Provenance / Porting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spec (living design doc)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="spec">Spec<a class="headerlink" href="#spec" title="Permanent link">&para;</a></h1>
+<p>The living, caveman-encoded design spec — goals, constraints, interfaces,
+invariants, open research questions, and the task/bug ledger. This is the
+authoritative source for anything that contradicts a summary elsewhere on
+this site; the pages under <a href="../../reference/">Reference</a> are prose
+explanations of what's formalized here.</p>
+<h1 id="spec-itis-sumo">SPEC — itis-sumo<a class="headerlink" href="#spec-itis-sumo" title="Permanent link">&para;</a></h1>
+<p>Caveman-encoded (drop articles/filler; <code>→</code> becomes, <code>!</code> must, <code>?</code> may/uncertain, <code>⊥</code> never). Standalone surrogate-modeling library aggregating prior MetaModeling trials.</p>
+<h2 id="links">LINKS<a class="headerlink" href="#links" title="Permanent link">&para;</a></h2>
+<ul>
+<li>engine ! PyPI wheel <code>itis-dakota==6.24.13</code> (Dakota 6.24, T55kd — first 6.24.x shipping <code>win_amd64</code> wheels (2026-10-06, cp312–314 linux+mac+win) → Windows ! supported platform; crossed the 6.24.8 cp311-drop cliff: py floor 3.11→3.12, mmux/vite parity re-anchored to 1.5.11, see §C py). In-repo <code>itis-dakota/</code> = fork checkout, <strong>REFERENCE-ONLY</strong>: pkg consumes pre-built wheels, ⊥ builds fork (fork <code>feat/windows-wheels</code> = source of the 6.24.x win wheels; R5 get-or-create fix ⊥ landed there). The 6.23+ <code>interface_cache</code> regression (R5) is present upstream in 6.24.13 (<code>.at()</code> throw still in <code>dakota/src/DakotaInterface.cpp</code>) and is shimmed in itis-sumo (config/funs_create_dakota_conf.py::add_r5_interface_cache_workaround, <code>truth_model_pointer='R5_WA_MODEL'</code>), not waiting on the upstream fix — shim re-verified green on the real 6.24.13 wheel (T55kd)</li>
+<li>feeding repos (per-branch/commit inventory + more-to-port → <code>PORTING.md</code>):</li>
+<li><code>../mmux_vite</code> (GiulianaRenc/mmux_vite): v1 port source = branch <code>jgo/sobol-indices</code>@<code>22685f7</code> → <code>flaskapi/src/mmux_flaskapi/{dakota,data_preprocessor}/</code>; E1 inspiration = branch <code>jgo/sumo-model-export-import</code>@<code>d5150b9</code> → re-implemented in-repo on <code>feat/sumo-model-export-import</code> (T12ze-T14qa ✓); Sobol' T31rb estimator tranche = <code>upstream/develop</code>@<code>6eda782d</code> (PR#649: exact arbitrary-d pairs + order masses) → <code>evaluate/funs_evaluate.py</code> + api types (T51pq ✓)</li>
+<li><code>../itis_dakota_projects</code> (ITISFoundation/itis-a-dakota-project) + <code>../itis_dakota_projects_clean</code> (ITISFoundation/itis_dakota_projects): recycled <code>validate_dakota_installation</code>/<code>get_dakota_version</code> + <code>validate</code> CLI</li>
+<li><code>../mmux_python</code> (ITISFoundation/mmux_gui): ancestor lineage only (⊥ direct port source)</li>
+<li>future consumer → <code>../mmux_vite/flaskapi</code> (swaps in-tree core → this pkg)</li>
+<li>research → <code>DAKOTA-STUBS.md</code> (stubs + JSON→pydantic POC)</li>
+</ul>
+<h2 id="vocab">VOCAB<a class="headerlink" href="#vocab" title="Permanent link">&para;</a></h2>
+<p>Canonical nouns for ∀ public API, docs, tests, commit messages. One word per concept, ⊥ synonyms drifting back in.
+- <strong>sample</strong> → one row of tabular data (an observation). ⊥ "job", ⊥ "point", ⊥ "record"
+- <strong>variable</strong> = <strong>parameter</strong> → one INPUT column
+- <strong>response</strong> = <strong>quantity-of-interest (QoI)</strong> → one OUTPUT column
+- variables vs responses ! stay distinguished — they get different downstream treatment (normalization, sign, sampling, Sobol roles)
+- <strong>domain</strong> → where we may draw/explore a variable (bounds + scale). Property of the design space, auto-inferable from existing samples
+- <strong>distribution</strong> → real-world shape of a variable (a claim about the world). ⊥ inferable from a training design
+- <strong>surrogate</strong> = <strong>SuMo</strong> → the trained metamodel
+- oSPARC's <code>FunctionJob</code> is ⊥ itis-sumo vocabulary; it lives on the consumer side of the boundary</p>
+<h2 id="g">§G<a class="headerlink" href="#g" title="Permanent link">&para;</a></h2>
+<p>Standalone pkg <code>itis-sumo</code> (SuMo = Surrogate Model): aggregate MetaModeling core from mmux/vite + prior trials (mmux_python, itis_dakota_projects) into one wheel-driven library, usable BOTH inside mmux/vite AND headless (notebook/scripts) → build/evaluate/cross-validate surrogates + UQ (Sobol/correlation) + sampling (LHS/grid) + MOGA. First expansion (E1): SuMo model export/import persistence.</p>
+<p>Consumer contract (grill 2026-08-18): itis-sumo owns ALL surrogate machinery end-to-end — training-file creation, preprocessing, Dakota config, run dirs, inverse transforms. Consumers (flaskapi OR a direct python user) pass ONLY tabular samples + configuration, and receive typed results in original units.</p>
+<h2 id="c">§C<a class="headerlink" href="#c" title="Permanent link">&para;</a></h2>
+<ul>
+<li>engine ! itis-dakota wheel <code>dakota.environment.study(input_string=...)</code>; ⊥ subprocess <code>dakota</code> bin, ⊥ vendor surfpack; in-repo <code>itis-dakota/</code> fork ! REFERENCE-ONLY (⊥ build; runtime = PyPI wheel)</li>
+<li>v1 config ! NIDR string composers (proven); JSON/pydantic seam later (DAKOTA-STUBS POC, Dakota 6.24 experimental)</li>
+<li>port ! near-verbatim from mmux_flaskapi <code>dakota/</code>+<code>data_preprocessor/</code>; re-root <code>mmux_flaskapi.</code>→<code>itis_sumo.</code>; prune known-dead (<code>process_json_file</code>, <code>add_interface_s4l</code>, <code>create_function_sampling_conffile</code>, <code>create_moga_iterative_optimization_conffile</code>); de-web <code>JobVariableSelection</code>/<code>required_completed_jobs</code> (moved from blueprints into pkg) — SUPERSEDED in part by the tabular-only boundary below: <code>required_completed_jobs</code>' Dakota rule stays, the job-shaped models go back to the consumer (T24cm)</li>
+<li>recycle itis_dakota_projects: <code>validate_dakota_installation()</code>, <code>get_dakota_version()</code>, <code>validate</code> CLI, config sanity-guard; ⊥ subprocess <code>DakotaProject</code>/factory/generator/parser/activity-logger</li>
+<li>deps ! itis-dakota==6.24.13 (Dakota 6.24, T55kd — 6.24.7→6.24.13 for the first <code>win_amd64</code> wheels; the 6.23+ <code>interface_cache</code> regression R5 is present upstream but shimmed in itis-sumo, see R5), numpy, pandas, scipy; scikit-learn ⊥ KFold only</li>
+<li>py.typed; <code>src/</code> layout; docs MkDocs + headless notebook; tests standalone ⊥ flask/osparc</li>
+<li>versioning single-source in <code>[project].version</code>; uv/uv_build + pip-compile pins; Conventional Commits</li>
+<li>release channel policy: feature branches → <code>.devN</code> (manual alpha/dev prereleases); <code>develop</code> → <code>aN</code> (TestPyPI); <code>main</code> → <strong>stable versions only</strong> (first: <code>0.1.0</code>, T56xx — the earlier <code>bN</code> plan is retired: <code>version-check.yml</code> already rejects any prerelease PR target <code>main</code>, so <code>bN</code> was never CI-reachable); real PyPI ships ⊥ automatically — tag <code>v0.1.0</code> → manual <code>workflow_dispatch {registry: pypi}</code> (T56xx); version bump ! enforced by a PR-time CI check (target-branch suffix, PEP 440 order, ⊥ reuse/regression); ⊥ bot commit on <code>develop</code>/<code>main</code> themselves (both branch-protected, no bypass granted) — a bot commit on a PR's OWN head branch, pre-merge, is unaffected by that constraint and is how the <code>aN</code> counter gets auto-bumped (T43bv); merge-time job ! push <code>v&lt;version&gt;</code> tag only (tags fall outside 'require PR' branch protection); <code>develop</code> may later rename <code>staging</code></li>
+<li>real PyPI publish + GitHub Release ! manual <code>workflow_dispatch</code> only (for now); CI builds/tests alpha/beta/rc versions; feature <code>.devN</code> versions publish locally via <code>make publish-testpypi-dev</code> + <code>.env</code> token, ⊥ CI/TestPyPI tag cascade</li>
+<li>license ! itis-sumo currently private/pending quality review; adopt itis-dakota's license (IT'IS Foundation - All Rights Reserved) until an explicit public/OSS decision is made — MIT retracted as premature given itis-dakota (a required dependency) is itself proprietary</li>
+<li>TestPyPI publish token ! local <code>.env</code> (gitignored) <code>TESTPYPI_TOKEN</code>; Make injects <code>-t TESTPYPI_TOKEN</code>; ⊥ committed, ⊥ required as a pre-exported shell var</li>
+<li>feature-branch TestPyPI local path ! <code>make publish-testpypi-dev</code> computes/writes next <code>.devN</code>, builds/checks/uploads via local <code>.env</code> token; ⊥ commit/tag/CI publication</li>
+<li>E1: artifacts keyed server <code>sumo_model_id</code> (uuid); metadata sidecar <code>{id}.metadata.json</code>; ⊥ user-supplied path/prefix keys (traversal)</li>
+<li>py ! 3.12–3.14 (T55kd): crossing the 6.24.8 cp311-drop cliff for the win wheels retired 3.10/3.11; <code>requires-python = "&gt;=3.12,&lt;3.15"</code>. mmux/vite engine parity re-anchored (owner call 2026-10-14): the consumer may stay on <code>itis-dakota</code> 1.5.11 (packaging-only diff vs the deleted 1.5.9, T16mo rung 1) while this pkg runs 6.24.x — parity ! process (same 6.20 semantics where the consumer needs them), ⊥ engine-version identity; itis-sumo's py floor ⊥ longer chained to flaskapi's</li>
+<li>cross-repo call surface ! narrow, versioned, "deep" entrypoints — one stitched public function per feature (e.g. <code>analyze_dataset()</code>), ⊥ flaskapi orchestrating several itis-sumo internals itself; version-pinning itis-sumo is fine (same pattern as the itis-dakota engine pin, T16mo) — the coupling risk is a <em>wide</em> call surface, not the pin</li>
+<li>data in ! plain tabular (<code>pd.DataFrame</code> or an itis-sumo dataclass trivially convertible to one); ⊥ <code>FunctionJob</code>/oSPARC job concepts anywhere in itis_sumo. Ownership split: consumer converts jobs→table AND filters un-completed samples (warning); itis-sumo rejects insufficient/invalid data (raises; consumer catches + surfaces). Dakota sufficiency rule <code>max(5, n_variables + 1)</code> stays in itis-sumo</li>
+<li>preprocessing ! auto-defaulted (novice/normal users pass nothing); advanced override allowed but expressed in DOMAIN vocabulary only (<code>scale</code>, <code>direction</code>); ⊥ transform vocabulary in any public signature (<code>sign_switch</code>, <code>normalization="zscore"</code>, <code>mapped_name</code>, <code>_hat</code>/<code>_std_hat</code>). Effective config → INSPECTABLE in results, ⊥ SETTABLE in transform terms. MOGA <code>direction</code> defaults <code>"minimize"</code> (optimization-field convention)</li>
+<li><code>domain</code> ⊥ conflated w/ <code>distribution</code> (see VOCAB): domain auto-inferable from samples (observed bounds + detected scale) → Sobol box + MOGA search space; distribution ! stated by the modeller → UQ propagation + correlation. Retires the <code>mean ± 3σ</code> fallback in <code>_bounds_from_distributions</code> (a conflation artifact — its own docstring admits the two uses differ). LANDED early via T52xx (Sobol box = <code>domains</code>, ⊥ mean±3σ ∧ ⊥ distributions-in-Sobol; the artifact itself was never ported — it lived in mmux flaskapi); handle transformation (T27fr) stays ⊥ this invariant</li>
+<li>architecture ! handle-primary is the TARGET (<code>fit(samples, config)</code> → <code>model.along_axes/grid/sobol/propagate_uq/...</code>, <code>model.save() -&gt; sumo_model_id</code>); the mmux/vite port ships the current ONE-SHOT shape (no frontend change). One-shot entrypoints ! implemented internally as fit-then-query from day one → handle extraction later = re-export, ⊥ second port</li>
+<li>run artifacts ! ephemeral on success (⊥ unbounded growth in a web service), PRESERVED on failure w/ <code>run_dir</code> + captured stderr tail attached to the raised error (B1/B2/<code>Unknown error 250</code> are all Dakota-opacity bugs — the run dir is the only tractable evidence); <code>workspace=</code> opt-in for deliberate debugging. E1 model store (<code>ITIS_SUMO_MODELS_DIR</code>) = separate, always-persistent concern</li>
+<li>reproducibility ! fixed default seed <code>42</code>, overridable; effective seed returned in the result; ⊥ require caller to supply one</li>
+<li>errors ! stable taxonomy <code>SumoError</code> → <code>SumoInputError</code>(→400) / <code>SumoResultError</code>(→422, predictions missing) / <code>SumoEngineError</code>(→500, carries run_dir + stderr tail); ⊥ consumer classifying by string/regex match (retires the MOGA <code>re.search</code> branch)</li>
+<li>results ! typed dataclasses in ORIGINAL units + ORIGINAL names, JSON-serializable via <code>dataclasses.asdict()</code> (same convention as <code>DatasetDiagnostics</code>); ⊥ magic suffix keys in the public shape</li>
+<li><code>?</code> should <strong>distribution</strong> get an auto-generated default the way domain does? User: "probably a good idea but should be explicitly discussed, not a given" → POST-PORT decision (T28gs), ⊥ guess</li>
+<li><code>?</code> <code>get_sumo_cv_accuracy_metrics</code> is the ONE workflow bypassing DataPreprocessor entirely (raw var names + <code>process_input_file</code>) — normalize it (changes numbers ⇒ compat decision) or preserve + document?</li>
+<li><code>?</code> public name/shape of the tabular dataclass vs raw <code>pd.DataFrame</code></li>
+</ul>
+<h2 id="i">§I<a class="headerlink" href="#i" title="Permanent link">&para;</a></h2>
+<ul>
+<li>wheel: <code>dakota.environment.study</code>, <code>study.execute()</code> (⊖ <code>dakota.surrogates</code> until wheel bump, R4)</li>
+<li>CLI: <code>itis-sumo validate</code></li>
+<li>python (consumer-facing) → <code>itis_sumo.api</code> = THE module flaskapi/mmux_vite imports; nothing else. Tabular in, typed results out, taxonomy errors (T22ax)</li>
+<li>python (in-package/headless) → <code>itis_sumo.{core,config,data,sampling,evaluate,preprocess,utils}</code> public funcs; <code>core</code> now re-exports the E1 model store, <code>evaluate</code> now re-exports <code>export_sumo_model</code>/<code>import_sumo_model</code> (were reachable only via <code>funs_evaluate</code>, breaking V16qf)</li>
+<li>python (forthcoming) → <code>analyze_dataset</code> narrow diagnostics entrypoint (T18ry) — its output IS the override payload for the preprocessing defaults AND the auto-<code>domain</code> source, ⊥ a side feature</li>
+<li>artifacts: run_dir <code>{dakota_stdout.txt,dakota_stderr.txt,*.dat,*.sps/.alg}</code>; models dir <code>{id}.metadata.json</code> (E1)</li>
+</ul>
+<h2 id="v">§V<a class="headerlink" href="#v" title="Permanent link">&para;</a></h2>
+<p>V1pm: <code>DakotaObject.run</code> ! execute wheel in ProcessPoolExecutor; ⊥ subprocess <code>dakota</code> bin
+V2qw: run dirs ! explicit paths; process-cwd mutation confined to Dakota worker (<code>os.chdir</code> guard)
+V3er: <code>create_manual_uq_samples</code> ! draw ∀ dist via seeded <code>np.random.Generator</code> (<code>random_state=</code>); ⊥ scipy global state
+V4ty: core modules ! zero flask/osparc imports (test-enforced)
+V5ui: NIDR config ! pure string composers; seam for JSON/pydantic layer later
+V6op: <code>sanitize_varnames</code> ! preserve literal <code>-</code> in var names
+V7as: data processing ! heal-or-drop malformed rows w/ trace; ⊥ silent wipe
+V8df: <code>{output}_std_hat</code> availability ! from surrogate results post-evaluate_sumo, ⊥ raw job outputs
+V9gh: Sobol ! scipy-based design + <code>saltelli_2010</code>-form estimator (Saltelli A/B/AB/C + exact joint-pair 2nd-order, V48tr), validated vs Ishigami analytical
+V10jk: E1 export ! <code>{id}.metadata.json</code> sidecar w/ verbatim conf block + ordered input descriptors + output descriptor + format + a copy of the real training-data file (<code>{id}.processed_training.dat</code>, kept for reference/debuggability per user request — NOT technically required, archive alone is sufficient for reload, R9)
+V11lz: E1 import ! conf block identical to export block bar export↔import swap; <code>import_build_points_file</code> satisfied by staging back the stored real training-data copy (V10); if that copy is missing (legacy model / deleted out-of-band) ⇒ loud warning log + fall back to a header-only placeholder synthesized from the sidecar descriptors (R9 proves this is safe — Dakota never reads row values back), avoiding a crash
+V12xc: E1 keying ! server <code>sumo_model_id</code> uuid; ⊥ user-supplied path keys
+V13vb: E1 models dir ! single env-overridable source (⊥ branch's dual-strategy split)
+V14nm: ⊥ standalone surfpack dep; future standalone-eval → bump itis-dakota (<code>dakota.surrogates</code>)
+V15zx (proposed, T17bq): <code>add_surrogate_model</code> training-file header layout ! explicit <code>has_eval_id_column: bool</code> param supplied by caller (whoever wrote/staged the file knows its structure); ⊥ infer from <code>"processed"</code> substring in filename — closes B2's root cause (workaround only renamed the staged file to preserve the substring)
+V16qf: itis-sumo's cross-repo-facing API (flaskapi/mmux_vite) ! consumed only via §I's documented top-level entrypoints; ⊥ consumer reaches into internal submodules/functions directly — keeps refactors inside itis-sumo from forcing coordinated cross-repo changes; grows w/ each new feature surfaced (starts w/ <code>analyze_dataset</code>, T18ry)
+V17ab: ∀ <code>.py</code> file in repo ! <code>ruff check</code> + <code>ruff format --check</code> clean (CI-enforced via <code>prek</code> on changed files; catches unsorted imports, unformatted code, executable-bit-without-shebang at review time — prevents B3-class regressions)
+V18rs: ∀ <code>.github/workflows/**</code> change ! at least one validation job executes the affected workflow path; shared CI workflow changes ⊥ leave the validation matrix entirely skipped
+V19cn: public API ! use VOCAB nouns (sample/variable=parameter/response=QoI); ⊥ "job" in any itis_sumo signature, docstring, or result field
+V20dm: consumer-facing entrypoints ! accept plain tabular data; ⊥ <code>FunctionJob</code>/<code>JobVariableSelection</code>/oSPARC status strings inside itis_sumo (test-enforced, sibling of V4ty)
+V21pf: preprocessing ! auto-defaulted + overridable in domain vocabulary only; ⊥ transform vocabulary reachable from a public signature; effective config inspectable in the result; ∀ value-producing entry point ! accept <code>scale</code> (default linear — ⊥ caller must pass) ∧ ! apply it (V45ls)
+V22rs: results ! typed dataclass, original units + original names, <code>dataclasses.asdict()</code>-serializable; ⊥ <code>_hat</code>/<code>_std_hat</code> suffix keys in the public shape
+V23er: ∀ error escaping <code>itis_sumo.api</code> ! be a <code>SumoError</code> subclass; ⊥ raw <code>KeyError</code>/<code>IndexError</code>/<code>ValueError</code> crossing the boundary
+V24af: run dir ! discarded on success, PRESERVED on failure w/ its path + stderr tail attached to the raised <code>SumoEngineError</code>
+V25sd: ∀ stochastic entrypoint ! default <code>seed=42</code>, overridable, effective seed echoed in the result
+V26dd: <code>domain</code> and <code>distribution</code> ! remain distinct config objects; ⊥ derive a box from a distribution's <code>mean ± 3σ</code> ∧ ⊥ feed modeller distributions to the sensitivity sampler; Sobol box ∧ MOGA search space ! come from <code>domains</code> — explicit boxes echoed verbatim, otherwise auto-inferred from observed bounds + detected scale; a column constant in the samples ! stays fixed (⊥ a fabricated box around it); an explicitly frozen factor ! be expressed as a <code>fixed</code> value (domain vocabulary; ⊥ a distribution's <code>constant</code> param; ⊥ a variable both boxed ∧ fixed)
+V27fq: one-shot entrypoints ! implemented internally as fit-then-query; ⊥ monolithic procedure that would need rewriting to expose a handle
+V28tz: CI ! block a PR into <code>develop</code>/<code>main</code> whose <code>pyproject.toml</code> version lacks target branch's required prerelease suffix (<code>aN</code> develop, <code>bN</code> main) or regresses/duplicates PEP 440 ordering vs existing tags
+V29yn: tag-on-merge job (develop/main) ! push only a <code>v&lt;version&gt;</code> tag, ⊥ version-bump commit; skip docs-only diff; existing-tag collision ! hard failure, ⊥ force-overwrite
+V30wk: itis-sumo LICENSE + <code>pyproject.toml</code> license/classifiers ! match itis-dakota's (all-rights-reserved) until an explicit public/OSS decision is made; ⊥ an OSI classifier claiming otherwise
+V31vp: any CI job that installs a built artifact and runs pytest against it ! checkout source first (<code>tests/</code> isn't shipped in the wheel) — ⊥ silently "pass" via pytest's 0-collected exit code
+V32bb: PyPI publish + GitHub Release jobs (<code>publish</code>/<code>release</code> in <code>publish.yml</code>) ! gated behind explicit <code>workflow_dispatch</code>; ⊥ automatic cascade from a tag push. Feature <code>.devN</code> TestPyPI upload ! local Make target + <code>.env</code> token; ⊥ CI publication
+V33tz: version check/tag job ! compare candidate version against highest existing tag via PEP 440 ordering; ⊥ emit version sorting lower than prior release channel/version
+V34yn: merge-time tag job ! re-check live <code>origin</code> tags; existing <code>v&lt;version&gt;</code> collision → hard failure; ⊥ force-overwrite
+V42bv: auto-bump-alpha-version workflow ! push its bump commit only to the PR's own head branch, ⊥ <code>develop</code>/<code>main</code> directly; ! no-op (⊥ commit) when the current version isn't already an <code>aN</code> prerelease or when bumping the alpha counter alone still can't clear an existing tag — those cases stay a human decision, caught by <code>version-check.yml</code>'s existing gate (V28tz)
+V43zt: pinned <code>itis-dakota</code> version ! re-verified against a FRESH <code>uv lock</code>/<code>uv sync</code> (not just installs served from an already-resolved <code>uv.lock</code>) before relying on it staying installable — an upstream PyPI deletion of a pinned release is invisible until something invalidates the lock (B14zt)
+V35wk: <code>workflow_dispatch</code> publish ! validate input <code>tag</code> matches <code>v[0-9]*.[0-9]*.[0-9]*</code> and built artifact version equals tag version before real PyPI upload
+V36vp: itis-sumo LICENSE ! own IT'IS copyright/author notice; ⊥ copy itis-dakota attribution or Dakota-source LGPL paragraph
+V37bb: <code>.env</code> ! gitignored before token-based publish target lands; token never committed
+V38cc: <code>publish-testpypi-dev</code> ! clean worktree → compute/write next <code>.devN</code> → build/check/upload via <code>.env</code>; ⊥ commit/tag/CI publication
+V39qf: dev version selection ! max(existing git-tag <code>.devN</code>, published TestPyPI <code>.devN</code>) + 1; uv upload auth ! username <code>__token__</code> + password token; dev target ! restore original <code>pyproject.toml</code> on exit; ⊥ reuse published version, pass username + token together, or leave <code>.devN</code> in project metadata
+V40gz: commit-time hooks (<code>prek</code> tool, run via <code>uvx prek run --all-files</code>; mirrors <code>../mmux_vite</code>'s <code>.pre-commit-config.yaml</code>) ! run <code>ruff check --fix</code> + <code>ruff format</code> + <code>ty check</code> on ∀ commit, ⊥ ruff-only; CI's <code>prek</code> job (V17ab) stays a backstop for anyone who skipped/bypassed the local hook, ⊥ the sole enforcement point
+V41hp: <code>ty check</code> ! zero diagnostics repo-wide (blocking in both the local <code>prek</code> hook and CI); version-gated stdlib/typing symbols (e.g. <code>datetime.UTC</code>, <code>typing.Self</code>, <code>tomllib</code> — all 3.11+-only, caught mid-stack once actually run, T42jn) ! resolved against <code>requires-python</code>'s floor, not the CI runner's own interpreter — this is strictly cheaper than the 3.12-3.14 test matrix (V18rs) for that bug class, though the matrix stays as the ground-truth runtime check
+V19nd: ∀ Dependabot ecosystem entry in <code>.github/dependabot.yml</code> → weekly Monday 03:00 Europe/Zurich schedule ∧ exactly one wildcard dependency group; ⊥ unspecified default schedule or one PR per dependency
+V20qx: ∀ ignored Dependabot dependency → ignore reason names active compatibility constraint ∧ references tracked resolution task; <code>itis-dakota</code> stays ignored — engine bumps are a wheel-matrix decision (py floor, platform coverage, R5 shim verification ⊥ §C), the interface-cache resolution path is "shim + verify on real wheel" (B16mo), not an upstream fix to wait for; re-point the ignore reason at the currently active engine task (T55kd)
+V44ls: ∀ scale-consuming <code>itis_sumo.api</code> workflow (surrogate fit ∧ UQ/Sobol input sampling ∧ MOGA search domain ∧ CV accuracy metric) → a <code>scale="log"</code> override ! be honoured in that workflow's own computation (log-space surrogate + log-space sampling/search where a distribution or domain is involved, positivity-guarded); ⊥ a <code>scale</code> override accepted but silently ignored outside the surrogate fit
+V45ls: ∀ value-producing <code>itis_sumo.api</code> entry point → <code>scale</code> ! be threaded into the computation that yields those values ∧ observable in the result; ⊥ a value the api produced while ignoring the caller's scale; enforced: structural (internal value-producers <code>scale_distribution</code>/<code>resolve_log_scale</code> take scale/flag as a required arg — unwired code breaks at call w/ <code>TypeError</code>, never silent drift) ∧ behavioural (linear↔log flip-test over ∀ entry points (10 table-mode workflows + <code>evaluate_correlations</code>); rank-correlation exempt — monotone-invariant, asserted unchanged)
+V46rn: log scale ! compose w/ ∀ uncertainty distribution it is defined on: <code>uniform</code> → log-uniform draw ∧ <code>normal</code> → μ/σ parameterize the ln-space distribution (raw draw = <code>exp(N(μ,σ))</code>, lognormal in original units, positive by construction; the surrogate sees exactly <code>N(μ,σ)</code> in its training space — same "distribution describes what the model sees" contract as log-uniform); ⊥ a sampler path rejecting log⊗normal or drawing it linear; <code>constant</code> ⊥ composes w/ log (rejection stays)
+V47st: scale/spec surface input guards ! fail loud at the boundary, never mid-engine: <code>preprocessing</code> override maps ! be exact-cover at ∀ entry points (⊥ unknown-column override silently ignored — session path's rule extends to <code>compute_correlations</code>/<code>generate_lhs_samples</code>/<code>generate_grid_samples</code>); required scale maps ! be indexed by required key (⊥ per-variable <code>.get(..., "linear")</code> silent default); log-uniform bounds ! validated present ∧ ordered at the api boundary (→ <code>SumoInputError</code>, not <code>_run_engine</code>'s <code>SumoEngineError</code>); ∀ bounded spec (<code>DomainSpec</code>/<code>DistributionSpec</code>) ! reject <code>minimum ≥ maximum</code> at construction
+V48tr: Sobol' 2nd-order pairs ! come from the exact joint-pair estimator <code>S_ij = Var(E[Y|X_i,X_j])/V − S_i − S_j</code> (independent C stream ∧ U^ij/V^ij mixed designs, cost <code>n·(2+d+d(d−1))</code>, EXACT ∀ d); ⊥ the retired B26nc identity that inferred <code>O(d²)</code> pairs from <code>d</code> first/total gaps (underdetermined d≥4: pair sums collapse→0/negative); ∀ estimator quantity ! use pooled-A/B mean removal ∧ pooled variance ∧ centered products → translation-invariant under <code>f→f+c</code> ∧ identical to displayed scipy <code>saltelli_2010</code> point estimator; order masses <code>M1=ΣᵢSᵢ</code>/<code>M2=Σ_{i&lt;j}S_ij</code> (unordered pair once)/<code>R=1−M1−M2</code> ⇒ <code>M1+M2+R=1</code> by construction (⊥ clamp raw estimates; <code>ΣᵢS_Ti</code> ⊥ expected to close); ∀ CIs (first/total/second/masses) ! come from ONE shared-row bootstrap resample recomputing ∀ index+mass per replicate (preserves estimator covariance ∧ closure; ⊥ extra surrogate calls); <code>V̂=0</code> (all-constant ∨ degenerate surrogate) ⇒ mass fractions undefined ⇒ <code>SobolResult.order_contributions=null</code> (⊥ silent <code>(0,0,0)</code>); ∀ finite index/mass value ! validated (<code>ValueError</code> on non-finite)
+V50gm: ∀ worker pool itis-sumo spawns → explicit <code>mp_context</code>, ⊥ the platform default start method (Python 3.14 changed Linux default fork→forkserver — a bare <code>ProcessPoolExecutor</code> child then re-imports fresh ∧ in-process state (test monkeypatches, engine bindings) silently fails to cross, B22wk); the engine runner (<code>dakota_object.future_exec</code>) pins <code>fork</code> where available (POSIX — process isolation for engine containment unchanged, inheritance semantics interpreter-independent), takes <code>spawn</code> EXPLICITLY where fork ⊥ exists (Windows); mock-based runner tests skip iff fork unavailable, ⊥ silently depend on a default</p>
+<h2 id="r">§R<a class="headerlink" href="#r" title="Permanent link">&para;</a></h2>
+<p>R1: <code>export_model</code>/<code>import_model</code> child keywords; formats <code>text_archive</code>(.sps)/<code>binary_archive</code>(.bsps)/<code>algebraic_file</code>(.alg); naming <code>{prefix}.{resp}.{ext}</code> | branch R2
+R2: <code>import_model</code> needs conf block identical to export block bar keyword swap; ? whether training VALUES must match — empirical round-trip test | branch R3 — RESOLVED T14qa: values need not match by literal path/identity, only content+structure — a byte-identical copy of the export-time training file at a DIFFERENT path (fresh run_dir, simulated separate session) reproduces export-time predictions exactly (atol 1e-6); real Dakota round-trip, not mocked
+R3: .sps archive self-describing vs positional UNVERIFIED <code>?</code> → sidecar regardless | branch R8
+R4: <code>dakota.surrogates</code> ⊖ in wheel 1.5.9; upstream 6.24 adds it — wheel bump over new dep | branch R5-R7
+R5: 6.23+ regression — <code>study()</code> ctor → <code>Interface::interface_cache(problem_db)</code> static map (DakotaInterface.hpp:71), populated only via SimulationModel/NestedModel ctor (<code>Interface::get_interface</code>); pure data-fit surrogate confs (<code>import_build_points_file</code>, no interface) never populate → <code>DakotaInterface.cpp:77</code> <code>.at()</code> throws → <code>IndexError: map::at</code> before <code>execute()</code>. 6.20 ctor used <code>problem_description_db().interface_list()</code> (no cache → no crash). Upstream fix candidate = get-or-create (<code>operator[]</code>)
+R8: resolves R3's <code>?</code> — variable-label matching on import happens between the staged points file's header and the Dakota study's OWN declared <code>variables</code> block descriptors (our conf, sourced from the metadata sidecar) — NOT by introspecting the <code>.sps</code>/<code>.bsps</code> archive itself. Verified (<code>dakota/src/SurfpackApproximation.cpp</code> in the itis-dakota fork checkout + live Dakota runs): reordering the points-file header (<code>x2 x1 y1</code> vs <code>x1 x2 y1</code>) still round-trips correctly — Dakota permutes to match by descriptor, per doc <code>DUPLICATE-import_model</code> ("matched by descriptor... allows order... to change"); supplying wrong (<code>foo bar baz</code>) or incomplete (<code>x1 y1</code>, dropping x2) descriptors fails loudly at Dakota's own <code>import_build_points</code> check ("not a permutation of expected variable labels") rather than silently mis-mapping columns. Confirms the archive is not introspectable from outside Dakota — the metadata sidecar's ordered descriptors remain the sole source of truth for what to declare (V10's sidecar design was necessary, not just defensive)
+R9: <code>import_build_points_file</code>'s row VALUES are never read back into the reloaded surrogate — <code>SurfpackApproximation::import_model()</code> (<code>dakota/src/SurfpackApproximation.cpp:837-856</code>) does <code>spModel.reset(SurfpackInterface::LoadModel(filename))</code> straight from the archive; <code>approxData</code>/the points file's rows are never touched by that path. Empirically confirmed: importing with a header-only placeholder (0 data rows), 1 row of out-of-range dummy values (999.0 × N), and 2 rows of zeros ALL reproduce export-time predictions exactly (atol 1e-6) — only the header's descriptor SET matters (R8), not row count or values. → real training data is persisted by default anyway, for reference/debuggability (user preference, not a Dakota requirement); <code>stage_model_for_import</code> stages that stored copy back, falling back to a synthesized header-only placeholder + loud warning only if it's missing, e.g. a model exported before this persistence was added (T17bc)
+R10: format support, per Dakota docs (<code>dakota/docs/keywords/DUPLICATE-export_model</code>, <code>DUPLICATE-import_model</code>) + source (<code>SurfpackApproximation::export_model</code>, <code>.cpp:467-516</code>) — only <code>text_archive</code>(.sps)/<code>binary_archive</code>(.bsps) call <code>SurfpackInterface::Save()</code> and are re-loadable via <code>import_model</code>; <code>algebraic_file</code>(.alg)/<code>algebraic_console</code> just dump <code>spModel-&gt;asString()</code> (one-way; docs state explicitly "not compatible with Dakota or the surfpack executable") — NOT valid for round-trip, Dakota's NIDR parser rejects them as <code>import_model</code> children outright (fails loud, not silent). Both <code>text_archive</code> and <code>binary_archive</code> verified round-trip exactly (atol 1e-6); no documented/observed precision difference — recommend <code>text_archive</code> (current default, human-inspectable/debuggable) with <code>binary_archive</code> as an opt-in for storage-sensitive cases</p>
+<h2 id="t">§T<a class="headerlink" href="#t" title="Permanent link">&para;</a></h2>
+<p>id|status|task|cites
+T1pw|✓|scaffold <code>pyproject.toml</code> ([project], uv, py.typed, pip-compile pins), <code>src/</code> layout, CLI entry|§C
+T2cf|✓|port <code>core/dakota_object.py</code> + <code>core/wiofiles.py</code>|V1,V2
+T3qd|✓|port <code>config/</code> NIDR composers (incl. existing sumo_export/import params)|V5
+T4gs|✓|port <code>data/</code> + <code>sampling/</code> (lhs, manual-uq, axis/grid, pareto, correlation)|V3,V6,V7
+T5as|✓|port <code>evaluate/</code> (sumo eval, CV+metrics/ttest/convergence, MOGA, Sobol)|V8,V9
+T6hy|✓|port <code>preprocess/</code> DataPreprocessor + integration; move pydantic models in; de-web|V4
+T7nv|✓|recycle utils: <code>validate_dakota_installation</code>, <code>get_dakota_version</code>, <code>validate</code> CLI, config guard|§C
+T8bx|✓|prune dead paths in ported modules|§C
+T9kz|✓|port pure-core tests (test_dakota_<em>, cv-stats, preprocessor, sobol, correlation) + headless smoke|V4
+T10le|✓|docs README + MkDocs + headless notebook — README ✓, MkDocs site ✓ (<code>mkdocs.yml</code>, algorithm pages + live V&amp;V report w/ real pytest results, served via <code>mkdocs serve</code>), headless notebook explicitly deferred past alpha|§G
+T11rt|✓|verify: standalone pytest green (⊖ flask), clean-venv install, <code>itis-sumo validate</code>, headless surrogate→CV→Sobol|§C
+T12ze|✓|E1: <code>core/sumo_model_store.py</code> (models dir single env-overridable source <code>ITIS_SUMO_MODELS_DIR</code>, uuid keying, metadata sidecar) + <code>evaluate/funs_evaluate.py::export_sumo_model</code>/<code>import_sumo_model</code> public API|V10,V12,V13
+T13uv|✓|E1: capture verbatim conf block for sidecar (close branch placeholder gap)|V10
+T14qa|✓|E1: empirical export→import round-trip test (real, unmocked Dakota run — <code>tests/test_sumo_model_store.py</code>); resolves R2 <code>?</code>|R2,V11
+T15mn|~|wire mmux/vite flaskapi to <code>itis_sumo.api</code> (export/import + all workflows): branch <code>feat/consume-itis-sumo-api</code> (worktree, pushed to <code>origin</code>, no PR yet) already replaces flaskapi's in-tree <code>dakota/</code>+<code>data_preprocessor/</code> w/ <code>itis_sumo.api</code> across all 7 workflows + drops the direct <code>itis-dakota</code> dep from flaskapi; pinned to itis-sumo <code>0.1.0.dev2</code> (TestPyPI); flaskapi suite verified 522 passed/3 skipped 2026-08-19 — remaining: open the PR, retarget the pin at a tagged <code>aN</code>/<code>bN</code> release instead of a <code>.devN</code> build (see parity note added to <code>../mmux_vite/flaskapi/SPEC.md</code> §C)|§I,R1-R4,T40qz
+T16mo|✓|stepwise engine modernization: rung 1 <code>1.5.9→1.5.11</code> ✓ (Dakota 6.20); rung 2 <code>1.5.11→6.24.7</code> ✓ (Dakota 6.24 engine bump). Took 6.24.7 — the latest 6.24.x still shipping cp311 wheels — to keep Python 3.11 parity with mmux/vite; 6.24.8+ dropped cp311 (would force a 3.12 migration, deferred). The 6.23+ <code>interface_cache</code> regression (R5) was NOT fixed upstream in 6.24.7, so itis-sumo shims it via <code>add_r5_interface_cache_workaround()</code> + <code>truth_model_pointer='R5_WA_MODEL'</code> in config/funs_create_dakota_conf.py: a no-op <code>fork</code> interface (<code>analysis_drivers='true'</code>) on an otherwise-unused <code>single</code> model, so the <code>study()</code> ctor's cache lookup succeeds; the interface is never executed. JSON input seam (R4) deferred per scope. 318-test suite green|R4,R5
+T17bq|✓|<code>add_surrogate_model</code> (<code>config/funs_create_dakota_conf.py</code>) ! replaced filename-substring sniffing w/ explicit <code>has_eval_id_column</code> param (infer-or-override idiom); all 5 <code>create_sumo_*_conffile</code> call sites updated (landed via <code>feat/vv-port-tests-and-docs</code>, <code>a6d694e</code>, ahead of this merge)|V15,B2
+T17bc|✓|E1: persist real training data on export for reference (<code>{id}.processed_training.dat</code> sidecar copy, user preference over the leaner archive-only design); <code>stage_model_for_import</code> stages it back, falling back to a synthesized header-only placeholder + loud warning log only when that stored copy is missing (legacy model / deleted out-of-band) — fallback verified safe vs Dakota source + fake-points empirical tests (header reorder, wrong/missing descriptors, 0/1/2-row placeholders)|R8,R9,V10,V11
+T18ry|.|design+implement <code>analyze_dataset(df, input_cols, output_cols, alpha=0.05, include_detail=False) -&gt; DatasetDiagnostics</code> narrow entrypoint (scale/distribution auto-selection + outlier surfacing, plain dataclasses, JSON-serializable via <code>dataclasses.asdict()</code>) as the sole flaskapi-facing dataset-diagnostics API, replacing any per-function flaskapi orchestration; BLOCKED — building blocks <code>select_variable_scale</code>/<code>auto_select_distributions</code> (+ a new raw-value outlier detector, reusing <code>_tukey_outlier_mask</code>'s IQR technique) currently exist only on confidential incubator branch <code>feat/nih-in-silico-example</code>, not <code>develop</code> — needs individual promotion first, same promotion rule as T15mn/E1|§C,V16qf,I
+T19kp|.|headless notebook, post-alpha — add runnable notebook counterpart to docs getting-started flow once alpha docs publish is stable|T10le
+T20hm|.|CI workflow changes ! activate shared validation jobs and regression-check detector classification|V18rs
+T21vk|✓|VOCAB section (above) + <code>docs/reference/glossary.md</code> (nav-registered, strict build green); vocabulary enforced on the api layer by <code>tests/test_api_contract.py::TestPublicSurface</code>. Sweep of the OLDER modules' docstrings still outstanding → folded into T24cm|V19cn
+T22ax|✓|<code>itis_sumo/api</code> spine ( <code>errors.py</code> taxonomy, <code>types.py</code> config+results, <code>_session.py</code> fit-then-query + run-dir lifetime, <code>workflows.py</code> public funcs, <code>__init__.py</code> surface): tabular input type, <code>PreprocessingSpec</code> (domain vocabulary), <code>SumoError</code> taxonomy, typed result dataclasses, seed policy, artifact policy|V20dm,V21pf,V22rs,V23er,V24af,V25sd
+T23bn|✓|<code>itis_sumo.api</code>: <code>cross_validate()</code> + <code>evaluate_along_axes()</code> — internally fit-then-query; 34 contract tests + 10 real-Dakota end-to-end tests green. Equivalence-vs-flaskapi-glue pinning ⊥ done here (needs the mmux_vite checkout) → moves to the consumer PR|V27fq
+T24cm|✓|remove <code>preprocess/models.py::{FunctionJob,JobVariableSelection}</code>; re-express the Dakota sufficiency rule over tabular data; jobs→table adapter moves to flaskapi (this port DELETES itis-sumo code)|V20dm
+T25dp|.|<code>itis_sumo.api</code>: remaining 6 workflows (UQ-w-uncertainty incl. the ~120-line erfinv/histogram block, correlation, Sobol, grid, MOGA, cv-accuracy-metrics) + E1 <code>export_model</code>/<code>evaluate_stored_model</code> facade|V22rs,R1-R4
+T26eq|.|POST-PORT: extract the fitted-model handle (<code>fit()</code> → methods → <code>save()</code>/<code>load()</code>); carries the fitted preprocessing config ⇒ closes the E1 gap (model store persists archive+metadata+training copy but ⊥ preprocessor config, so a reloaded model cannot inverse-transform to original units)|V27fq,V10jk
+T27fr|~|POST-PORT: split <code>domain</code> vs <code>distribution</code> config + consumer migration; absorb the mmux_vite <code>jgo/fullstack-logscale</code> work — backend log-scale now honoured end-to-end (surrogate + along-axes + grid + CV + UQ sampler + CV-metrics + MOGA + Sobol, V44ls); the <code>domain</code>⊥<code>distribution</code> split (V26dd) LANDED via T52xx (domain-box Sobol sampling, <code>domains</code> param, mean±3σ dead); remaining = the mmux_vite frontend consumer migration (Sobol UQ-panel → bounds editor, log-scale controls ∧ persistence ∧ auto-detect)|V26dd,V44ls,T52xx
+T28gs|.|POST-PORT <code>?</code>: decide whether <code>distribution</code> gets an auto-generated default — explicit discussion required, ⊥ silently defaulted|§C <code>?</code>
+T29hw|~|<code>publish.yml</code> tag trigger accepts <code>v</code>-prefixed PEP 440 prereleases ✓; tagging <code>v0.1.0a1</code> BLOCKED on the one-time PyPI Trusted Publisher config (user action), then clean-venv install + <code>itis-sumo validate</code> + headless smoke|T1pw
+T30qa|✓|release/CI workflow refresh: build→TestPyPI automatic on tag push (✓), PyPI+Release gated manual (✓, T35cc); auto-tag-on-branch redesigned to PR-time check + tag-only-at-merge (no bot commit) — see T31xx/T32yy; keep git-cliff release notes, dependency-review + concurrency (✓); skip weekly cron/healthchecks for now|§C,V17rt
+T31xx|✓|CI: PR-time check job (feature branch→<code>.devN</code>, target <code>develop</code>→<code>aN</code>, target <code>main</code>→<code>bN</code>) blocking merge if <code>pyproject.toml</code> version missing, regresses, or duplicates PEP 440 order vs existing tags|V28tz,V33tz
+T32yy|✓|replace <code>auto-tag.yml</code>'s commit-based bump w/ tag-only-at-merge (read already-bumped version from merged commit, re-check live tags, push <code>v&lt;version&gt;</code>, ⊥ commit) — removes need for branch-protection bypass|V29yn,V34yn
+T33zz|✓|swap itis-sumo LICENSE + <code>pyproject.toml</code> <code>license</code>/classifiers to match itis-dakota (IT'IS Foundation - All Rights Reserved); drop MIT classifier|V30wk
+T34aa|✓|<code>make publish-testpypi-dev</code> ! source <code>TESTPYPI_TOKEN</code> from local <code>.env</code> (gitignored) instead of requiring a pre-exported shell var|§C
+T35cc|✓|gate <code>publish</code>/<code>release</code> jobs behind explicit <code>workflow_dispatch</code>; <code>build</code>+<code>verify</code> stay CI-only for release tags; feature <code>.devN</code> uploads move to local Make target|V31vp,V32bb
+T36dd|✓|add <code>.env</code> to <code>.gitignore</code>; make <code>publish-testpypi</code> source <code>.env</code> without printing token, then build/check/publish|V37bb
+T46ls|x|scale first-class across the WHOLE api surface: <code>generate_lhs_samples</code> ∧ <code>generate_grid_samples</code> ∧ <code>compute_correlations</code> take <code>preprocessing</code> ∧ honour scale; one <code>scale_distribution</code> unit→value helper absorbs the log10-power hand-roll ∧ the duplicate log guards ∧ the <code>_is_log</code> closure; V45ls linear↔log flip-tests over ∀ 10 entry points + 5 gap tests (MOGA log·maximize, log-variable axis x-restoration, log-response UQ spread, Sobol mixed partition, repo-wide <code>ty</code>); rows land in the V&amp;V report Category I|V45ls,V44ls,V21pf,V22rs
+T47mt|✓|<code>api.evaluate_correlations</code>: move the #470 MC-through-surrogate correlation workflow (draw → surrogate predict → Pearson+Spearman over the SHARED sample set) out of the flaskapi endpoint into the api — scale-native from birth (engine producer <code>correlate_manual_uq_samples</code> takes <code>input_scales</code>/<code>output_scale</code> as required kwargs); <code>CorrelationResult.seed</code> records the draw; flip matrix extended over ∀ 11 entry points|V45ls,V22rs
+T37ef|✓|validate manual publish tag + artifact version before PyPI upload|V35wk
+T38dd|✓|make <code>publish-testpypi-dev</code> auto-compute/write <code>.devN</code>, build/check/upload directly to TestPyPI, then restore project version; CI verifies alpha/beta/rc before real PyPI; no dev tag cascade|V38cc,V39qf
+T39pk|.|POST-PORT/deepen candidate: <code>itis_sumo.api.workflows</code> repeats the same build-session → translate-config → call → translate-result → wrap-errors skeleton per function; pull the shared shape down into <code>_session.py</code> so each <code>workflows.py</code> function shrinks to signature+one call — behavior-preserving refactor, tests green before/after; natural precursor to T26eq's handle extraction|V16qf,V27fq,T26eq
+T40qz|.|cross-repo version-parity: mmux_vite <code>develop</code> ! pin itis-sumo <code>aN</code>, mmux_vite <code>main</code> ! pin itis-sumo <code>bN</code> (mirrors this repo's own channel policy) — noted in <code>../mmux_vite/flaskapi/SPEC.md</code> §C; the CI check enforcing it lives in mmux_vite (parse pinned itis-sumo version's PEP 440 pre-release tag, fail PR on target-branch mismatch), not this repo — tracked here for visibility since it's the other half of §C's release channel policy|§C,T15mn
+T41hp|.|add <code>.pre-commit-config.yaml</code> (ruff+ruff-format via astral-sh/ruff-pre-commit, local <code>ty check</code> hook, pre-commit-hooks file hygiene — mirrors <code>../mmux_vite</code>) + <code>make prek</code>/<code>make pre-commit</code> targets (<code>uvx prek run --all-files</code>); CI's <code>prek</code> job keeps running the ruff steps directly (⊥ shell out to <code>uvx prek</code> in CI — redundant w/ the per-changed-file ruff invocation it already does)|V40gz
+T42jn|.|fix ∀ ~72 pre-existing <code>ty check</code> diagnostics (dict[str,float] narrowing across <code>data/funs_data_processing.py</code> call sites, unresolved-attribute on Optional preprocessor/run_dir/regex-match access, <code>MaskedArray</code> overload in <code>sampling/lhs.py</code>, <code>CaptureToFile.__exit__</code> override signature in <code>core/wiofiles.py</code>, stale <code>type: ignore</code>s, <code>examples/generate_docs_figures.py</code> matplotlib import); flip CI <code>prek</code> job's <code>ty check</code> step from advisory (<code>continue-on-error: true</code>) to blocking once clean|V41hp
+T43bv|✓|<code>scripts/bump_alpha_version.py</code> (mirrors <code>dev_version.py</code>'s tomllib/regex/<code>--write</code> shape) + <code>.github/workflows/auto-bump-alpha-version.yml</code>: on a PR into <code>develop</code>, auto-bump the <code>pyproject.toml</code> <code>aN</code> counter past every colliding <code>v*</code> tag and push the fix commit to the PR's OWN head branch (⊥ <code>develop</code>/<code>main</code> directly, so V29yn's no-bot-commit constraint doesn't apply); no-op when the current version isn't alpha or a base bump is needed instead — <code>version-check.yml</code> (V28tz) stays the backstop for those and for forked PRs (read-only token there)|V42bv
+T44qm|.|POST-T43bv <code>?</code>: once auto-bump-alpha-version confirmed working end-to-end on a real PR, study consolidating <code>.github/workflows/*.yml</code> (<code>ci.yml</code>, <code>version-check.yml</code>, <code>auto-bump-alpha-version.yml</code>, <code>auto-tag.yml</code>, <code>publish.yml</code>, <code>docs-deploy.yml</code>) — repeated checkout/setup-uv/tag-fetch boilerplate across files; open question whether to merge workflows, factor a composite action, or leave as-is; explicit design discussion required before touching, not a mechanical refactor|T43bv
+T45zt|✓|verify <code>../mmux_vite</code> flaskapi suite (previously 522 passed/3 skipped, T15mn) still passes pinned at itis-sumo <code>0.1.0a2</code> + itis-dakota <code>1.5.11</code> (T16mo rung 1) — rung 1 is packaging-only/behavior-identical per T16mo, but T15mn's pin predates both the alpha-2 bump and the engine bump, so this closes the loop before retargeting flaskapi's pin off <code>.devN</code>; confirmed via editable overlay (<code>uv run --with-editable</code>), identical 522 passed/3 skipped|T15mn,T16mo
+T48kw|x|log ⊗ normal (V46rn): <code>resolve_log_scale</code> ∧ <code>_uq_engine_distributions</code> accept <code>normal</code> (bound checks stay uniform-only; <code>constant</code> rejection stays); <code>create_manual_uq_samples</code> normal branch exp-restores under <code>log_scale</code> (replaces the dead commented-out lognormal branch); Sobol ppf → frozen <code>lognorm(s=σ, scale=e^μ)</code>; the 3 rejection tests flip to behaviour tests (draws &gt;0, <code>ln(draws)</code> ~ N(μ,σ), UQ/Sobol/correlation stats move linear↔log); flip matrix asserts a log⊗normal column moves ∀ sampling entry points that take <code>distributions</code>; V&amp;V I4/I9 wording amended|V46rn,V45ls,B19ps
+T49dr|x|scale-boundary guards (V47st): <code>compute_correlation_indices</code> indexes <code>input_scales[var]</code> by required key (membership error next to the existing "not found in input samples" check — docstring "REQUIRED, never defaulted" stops overstating); <code>compute_correlations</code>/<code>generate_lhs_samples</code>/<code>generate_grid_samples</code> reject <code>preprocessing</code> overrides for columns not in play (mirrors <code>_session.py</code> exact-cover); <code>_uq_engine_distributions</code> validates log-uniform <code>maximum</code> present ∧ <code>maximum &gt; minimum</code> → <code>SumoInputError</code> not <code>_run_engine</code>'s <code>SumoEngineError</code>; MOGA docstring corrected (log objective </em>fits<em> in ln-space, </em>reports* exp-restored original units)|V47st,V45ls,V23er,B19ps
+T50vb|x|<code>DomainSpec</code>/<code>DistributionSpec</code> ! reject <code>minimum ≥ maximum</code> at construction (<code>__post_init__</code>, taxonomy-consistent error at first touch); kills the silently-descending inverted log grid axis ∧ turns MOGA's inverted-domain <code>SumoEngineError</code> into an input error; tests incl. inverted log domain|V47st,V23er
+T51pq|x|port mmux_vite T31rb (PR#649): exact arbitrary-d 2nd-order Sobol' pair estimator + order masses — <code>_saltelli_abc</code> 3-stream design builder ∧ <code>_saltelli_pair_designs</code> (U/V mixed designs), <code>_sobol_algebra</code> (scipy <code>saltelli_2010</code> parity pinned by test, translation-invariant), <code>_sobol_joint_bootstrap</code> (shared-row CIs over ∀ index+mass), zero-variance → null masses; replaces the V9gh closed-form identity + the <code>d==1</code> special case + the runtime <code>scipy.stats.sobol_indices</code> call; public surface gains <code>OrderMasses</code> dataclass ∧ <code>SobolResult.order_contributions</code>; analytic benchmarks additive d=8 / pair-interaction d=5 / Ishigami / pair-quadratic d=10 drive the PRODUCTION helpers with 3·CI-scaled tolerances; B26nc degeneracy regression kept|V48tr,V9gh,V22rs,B20qt
+T52xx|x|land V26dd domain⊥distribution split (ahead of the handle transformation, per owner call 2026-09-30 — no defer): <code>evaluate_sobol</code>/<code>SumoSession.sobol</code> take optional <code>domains: Mapping[str, DomainSpec]</code> (unknown names → <code>SumoInputError</code>; boxes auto-inferred from observed bounds + detected scale; columns constant in the samples pinned ∧ echoed in <code>fixed</code>); Saltelli draws become uniform/log-uniform over the box (V44ls) — the <code>distributions</code> parameter, log⊗normal Sobol sampling ∧ the <code>mean±3σ</code> conflation die; engine <code>evaluate_sobol_indices</code> consumes a domain-<code>sampling</code> map (<code>{"minimum","maximum","log_scale"?}</code> | <code>{"value"}</code>); <code>SobolResult</code>: <code>distributions</code> → <code>domains</code> + <code>fixed</code> + <code>effective_config</code> (V21pf); NORMAL flip matrix ⊥ Sobol row (its flip rides DOMAIN boxes, uniform matrix); docs/examples/V&amp;V aligned|V26dd,V44ls,V45ls,V21pf,V47st
+T53xx|x|explicit factor pinning for Sobol: <code>evaluate_sobol</code>/<code>SumoSession.sobol</code> accept <code>fixed: Mapping[str, float]</code> (unknown names rejected ∧ boxed∧fixed overlap rejected ∧ finite ∧ log-positive); pins echo in <code>SobolResult.fixed</code> beside auto-inferred constants — the domain-vocabulary freeze a consumer needs to hold a factor without distribution parameters (mmux FE Sobol-panel migration, prelude); test: pinned factor zero indices ∧ surrogate keeps its real spread|V26dd,V47st
+T55kd|.|engine <code>itis-dakota</code> 6.24.7→6.24.13 (first <code>win_amd64</code> wheels, 2026-10-06 → Windows ! supported platform) ∧ py 3.14 enable: <code>requires-python &gt;=3.12,&lt;3.15</code> (3.10/3.11 retired by the 6.24.8 cp311 drop — cost accepted, owner 2026-10-14; mmux/vite parity re-anchored to 1.5.11, §C py), CI matrix 3.12/3.13/3.14 (+ windows-latest leg), <code>uv.lock</code> re-resolve, docs/README version sweep; B22wk <code>mp_context=fork</code> fix gates the 3.14 leg; verified on REAL wheels before pinning (0.1.0a11 overlay): py3.14.8+6.24.13 analytical 26/26 ∧ unit 428/428 post-fix; py3.13 controls green on BOTH 6.24.13 ∧ 1.5.11 — R5 shim holds, ⊥ upstream fix needed|V50gm,B22wk,T16mo
+T56xx|.|first REAL-PyPI release <code>0.1.0</code> (name free — prod JSON 404 verified 2026-10-14): cut <code>release/0.1.0</code> = develop+T55kd ∧ <code>git revert 44093a1</code> (the single squash commit of the a11 incubator increment — report-façade/diagnostics V49rp/T48np/T49np/T54rp ! ship yet, still incubating on the CONFIDENTIAL NIH branches, owner call 2026-10-14); the revert exists ONLY on this branch: ⊥ ever merge main→develop without an owner call (would carry the revert onto develop); merge <code>origin/main</code> in with <code>-s ours</code> (ancestry only — the 8 main-only commits are the diverged old lineage: <code>test_ci_workflow.py</code> was retired BY DESIGN per B6nr, content ! ours); version <code>0.1.0</code> stable; PR→main (version-check: main ! stable ✓, bN scheme retired §C); merge → auto-tag <code>v0.1.0</code> → publish.yml build+verify (publish job ⊥ tag-push-gated); ONE-TIME manual setup ⊥ automatable: PyPI-side Trusted Publisher for <code>itis-sumo</code>/<code>publish.yml</code> + GitHub <code>pypi</code> environment; then, on merge, <code>auto-tag.yml</code> pushes <code>v0.1.0</code> AND auto-dispatches <code>publish.yml {registry: pypi}</code> → publish + GitHub Release (git-cliff) ⇒ merging the release PR ! the publish decision itself — the owner gate is the MERGE, ⊥ merge before Trusted-Publisher prereqs + full CI green + owner OK|V20qx,T55kd,B6nr</p>
+<h2 id="b">§B<a class="headerlink" href="#b" title="Permanent link">&para;</a></h2>
+<p>id|date|cause|fix
+B10rf|2026-08-19|local TestPyPI publish passed username + token to uv, which rejects that combination; dev counter scanned git tags only, so a previously uploaded <code>.dev1</code> was selected again|use <code>__token__</code> + password token and include TestPyPI JSON releases in next-version calculation|V39qf
+B1|2026-08-07|itis-dakota 6.23+ <code>Interface::interface_cache()</code> throws <code>IndexError: map::at</code> on interface-less surrogate confs (<code>study()</code> ctor, before <code>execute()</code>) — pure data-fit surrogates never instantiate an interface → static map missing entry (R5)|pin <code>==1.5.9</code> (Dakota 6.20, no cache) for flaskapi parity; ladder T16mo; upstream get-or-create fix
+B2|2026-08-07|E1 import round-trip: <code>add_surrogate_model</code> (<code>config/funs_create_dakota_conf.py</code>) decided whether the training file has a leading <code>eval_id</code> column purely from whether the substring <code>"processed"</code> appears in the training filename, not an explicit flag — staging the re-import training file as <code>{id}.training.dat</code> (T12ze) desynced Dakota's <code>use_variable_labels</code> column expectation from the actual CSV, surfacing as <code>Cannot reorder variables ... not a permutation of expected variable labels</code>|immediate: <code>sumo_model_store.py::_training_file_name</code> names both the stored and staged file <code>{id}.processed_training.dat</code>, preserving the substring; root-cause: <code>add_surrogate_model</code> heuristic replaced by explicit <code>has_eval_id_column</code> param, T17bq/V15zx (now ✓)
+B3|2026-08-18|CI <code>prek</code> job fails on PRs that touch unformatted <code>.py</code> files — ruff I001 (unsorted imports) + EXE002 (executable bit, no shebang) + ruff format violations in <code>funs_evaluate.py</code>, <code>funs_create_dakota_conf.py</code>, <code>test_property_invariants.py</code>, <code>generate_docs_figures.py</code>, <code>test_metamodeling_analytical.py</code>, <code>test_unit_solver.py</code> — pre-commit config dropped but ruff formatting not enforced repo-wide first|fix: <code>ruff check --fix</code> + <code>ruff format</code> all touched files + <code>chmod -x</code> executable bits; preventive: §V17ab invariant — ∀ <code>.py</code> file must pass <code>ruff check</code> + <code>ruff format --check</code>
+B4kt|2026-08-18|CI workflow-only changes were absent from <code>detect_changes</code>, so all downstream jobs could be skipped and an invalid <code>astral-sh/setup-uv@v10</code> reference remained unresolved behind an apparently green PR|classify <code>.github/workflows/**</code> as CI changes, run shared validation matrix, replace nonexistent action tag; V18rs
+B6nr|2026-08-18|the workflow regression test hard-coded a Dependabot-managed action version and failed on a valid setup-uv bump; CI already validates the workflow itself|remove tests/test_ci_workflow.py and rely on CI validation</p>
+<p>B7pv|2026-08-18|prek passed deleted Python paths from the workflow diff to Ruff, causing E902 after removing a test file|exclude deleted paths with <code>--diff-filter=d</code> before xargs</p>
+<p>B8lf|2026-08-18|the develop merge retained executable mode on changed <code>funs_evaluate.py</code>, so prek Ruff raised EXE002 for a Python file without a shebang|clear executable bit; existing V17ab catches changed-file Ruff violations</p>
+<p>B9dw|2026-08-18|after rewriting develop history, GitHub push events reported the unreachable pre-rewrite <code>before</code> SHA and detect_changes aborted with <code>bad object</code>|fall back to <code>git diff-tree</code> when the event base commit is unavailable; no code invariant added because this is CI history topology
+B10cs|2026-08-18|<code>itis_sumo.api.evaluate_along_axes(at={...})</code> raised <code>SumoEngineError: 'x1'</code> for a PARTIAL held-value mapping — <code>create_samples_along_axes</code> reads <code>[cut_values[var] for var in input_vars]</code>, so an incomplete dict is a <code>KeyError</code>, not a documented default. Never surfaced in flaskapi because its frontend always sends every slider|<code>_map_held_values</code> completes the mapping from the sample means (the same value the no-<code>at</code> path uses) before translating; covered by <code>tests/test_api_workflows.py::TestAlongAxes::test_honours_the_values_the_caller_holds_fixed</code>. ⊥ new §V invariant: V23er already requires taxonomy errors, and the real lesson is that a caller-facing default must be materialised by the API layer rather than assumed by an internal helper
+B11xy|2026-08-19|<code>publish.yml</code>'s <code>testpypi</code> job ran pytest against the installed wheel w/o a checkout step — <code>tests/</code> (not shipped in the wheel) was absent, pytest collected 0 items and exited 5 before the job ever reached the TestPyPI publish step (caught via <code>gh run view</code> on the <code>v0.1.0a1</code> tag push, which failed harmlessly — no upload occurred anywhere)|added <code>actions/checkout</code> before <code>download-artifact</code> (ordered first — checkout's default <code>git clean</code> would otherwise wipe an already-downloaded <code>dist/</code>); V31vp
+B12mn|2026-08-19|<code>pyproject.toml</code> <code>requires-python</code> had drifted to <code>&gt;=3.10,&lt;3.14</code> ("broaden python compatibility matrix") while the pinned engine <code>itis-dakota==1.5.9</code> ships wheels only for cp310-cp312 (verified via PyPI JSON) — installing on 3.13 would fail dependency resolution, promising support §C never backed|tightened to <code>&gt;=3.10,&lt;3.13</code> w/ a comment tying the bound to the pinned wheel; re-widen only alongside a T16mo engine bump
+B13qf|2026-08-19|3 latent Python-3.10 incompatibilities (<code>datetime.UTC</code>, <code>typing.Self</code>, bare <code>import tomllib</code> — all stdlib/typing 3.11+ additions) shipped undetected because the pre-<code>ci/matrix-and-coverage</code> CI ran a single Python version; surfaced only once the 3.10-3.13 test matrix actually ran each version for the first time|<code>datetime.timezone.utc</code> / <code>sys.version_info</code>-gated <code>typing_extensions.Self</code> fallback / try-<code>tomllib</code>-except-<code>tomli</code> fallback + conditional deps; preventive: V41hp — <code>ty check</code> resolves these against <code>requires-python</code>'s floor in one static run, cheaper than a runtime matrix for this bug class
+B14zt|2026-08-27|<code>itis-dakota==1.5.9</code> was deleted from PyPI upstream (release list jumps <code>1.5.1</code>→<code>1.5.11</code>→<code>6.23.0</code>+, no <code>1.5.9</code>; that version's PyPI JSON endpoint 404s) — invisible because <code>uv.lock</code> still installs from its cached wheel URLs/hashes, but T43bv's alpha-bump commit changes <code>pyproject.toml</code>'s <code>[project]</code> table on every qualifying PR, which invalidates the lock and forces a live re-resolve; that re-resolve then fails outright since the pinned version no longer exists in the index (reproduced locally: identical repo, only <code>version</code> differs, <code>uv@latest sync</code> succeeds unchanged / fails re-resolved)|bumped engine pin to <code>itis-dakota==1.5.11</code> (T16mo rung 1, already earmarked in a pyproject.toml comment — packaging-only, same Dakota 6.20 engine, adds cp313 wheels); widened <code>requires-python</code> to <code>&lt;3.14</code>; regenerated <code>uv.lock</code>; 318-test local suite + <code>ty</code>/<code>ruff</code> green, cp313 install confirmed; V43zt
+B15tg|2026-08-27|the <code>v0.1.0a2</code> tag (created by auto-tag.yml on the develop merge) exists, but no TestPyPI publish followed — auto-tag's trailing <code>gh workflow run publish.yml</code> did not fire. Root cause: the <code>tag-merged-version</code> step invoked <code>gh</code> from an inline Python script that read <code>GITHUB_TOKEN</code> out of the step environment, but the step's <code>env:</code> block only exported <code>GH_REF_NAME</code>, so <code>gh</code> got no usable token and the dispatch silently did nothing|add <code>GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}</code> to the <code>tag-merged-version</code> step's <code>env:</code> block so the inline <code>gh</code> call inherits a valid token; one-off <code>gh workflow run publish.yml --ref develop --field tag=v0.1.0a2 --field registry=testpypi</code> published a2 manually to recover the missed alpha; V29yn
+B16mo|2026-08-28|T16mo rung 2 bumped the engine <code>itis-dakota==1.5.11</code> (Dakota 6.20) → <code>==6.24.7</code> (Dakota 6.24). 6.24.7 still carries the 6.23+ <code>Interface::interface_cache()</code> regression (R5): <code>dakota.environment.study()</code>'s ctor unconditionally calls <code>interface_cache(problem_db)</code> and throws <code>IndexError: map::at</code> ("called with nonexistent study!") for itis-sumo's pure data-fit surrogate confs, which construct no Interface (only <code>import_build_points_file</code>, no <code>interface</code> block) — the cache static map is never populated. All 45 real-Dakota surrogate tests failed on it (training, cross-validation, UQ propagation, MOGA, import/export, evaluation). Upstream fix (get-or-create <code>operator[]</code>) is still pending|shim in itis-sumo, not waiting on upstream: <code>config/funs_create_dakota_conf.py::add_r5_interface_cache_workaround()</code> (appended to every conf via <code>start_dakota_file()</code>) declares an unused <code>single</code> model <code>R5_WA_MODEL</code> wired to a no-op <code>fork</code> interface (<code>analysis_drivers='true'</code>) and points each surrogate <code>model</code> at it via <code>truth_model_pointer='R5_WA_MODEL'</code>, forcing the Interface to be constructed (populating the cache) during study setup; the dummy model is never referenced by any method/iterator so the interface is never executed. 318-test suite green on 6.24.7. Took 6.24.7 (not 6.24.9) because 6.24.8+ dropped cp311 wheels, which would have forced a Python 3.12 migration of both repos; R5
+B8hm|2026-09-11|Dependabot entries used unspecified weekly timing, and <code>itis-dakota</code> was intentionally ignored without a durable policy invariant|V19nd,V20qx
+B17sc|2026-09-28|<code>scale="log"</code> on <code>PreprocessingSpec.overrides</code> reached the surrogate fit but was a near-no-op for UQ/MOGA/cv-metrics/Sobol — the logscale port (T27fr) landed the preprocessor transform but not per-workflow log-space sampling/search, so <code>evaluate_uncertainty</code> with a log input returned linear-space statistics (probe: mean 12.057 linear vs 12.058 log). Symptom never seen in flaskapi, whose frontend drove log at the request-payload layer|wire log-space into every scale-consuming path: <code>create_manual_uq_samples</code> log_scale branch (log-uniform, uniform-only + positivity), <code>_uq_engine_distributions</code> flags ∧ validates log vars for UQ + Sobol, <code>evaluate_sobol_indices</code> samples <code>scipy.stats.loguniform</code>, <code>optimize_pareto_front</code> maps a log variable's search domain into ln space ∧ fits log objectives; <code>evaluate_cv_metrics</code> inherits log via <code>cross_validate</code>. Guarded by V44ls ∧ tests across the four workflows|V44ls,T27fr
+B18mt|2026-09-29|T25dp's "correlation" port landed only table-mode <code>api.compute_correlations</code>, leaving the #470 MC→surrogate→correlate endpoint workflow (sample <code>distributions</code> ∧ predict ∧ correlate over the SHARED set) inside the flaskapi blueprint — surfaced while re-landing the mmux_vite consumption migration: either compute stays in flaskapi (⊥ §G) or the endpoint silently degrades to table correlation (the superseded branch #537 chose the latter, ignoring <code>distributions</code>/<code>num_samples</code>/<code>seed</code> unnoticed)|<code>api.evaluate_correlations</code> + <code>SumoSession.correlations</code> (log guards via existing <code>_uq_engine_distributions</code>) + engine <code>correlate_manual_uq_samples</code> w/ REQUIRED <code>input_scales</code>/<code>output_scale</code>; flip matrix extended over ∀ 11 entry points|V45ls,V22rs,T47mt
+B19ps|2026-09-29|PR#47 review found shipped deliberate semantics wrong: <code>resolve_log_scale</code> + <code>_uq_engine_distributions</code> rejected log⊗normal ("source parity: log-scale sampling is uniform-only; no invented log-normal", from fc93cbe, codified in V&amp;V I4 + 3 tests) — but the log knob must compose with a normal: μ/σ parameterizing ln-space (raw draw = lognormal) is the same "distribution describes what the model sees" contract the log-uniform branch already honors; 4 weak guards surfaced in the same review: <code>input_scales.get(var, "linear")</code> per-variable silent default behind a "REQUIRED, never defaulted" docstring; log-uniform upper bound unchecked at the boundary (missing/inverted <code>maximum</code> → <code>SumoEngineError</code> via <code>_run_engine</code>); <code>compute_correlations</code>/<code>generate_lhs_samples</code>/<code>generate_grid_samples</code> silently ignore <code>preprocessing</code> overrides for unknown columns while the session path rejects them; MOGA docstring claimed the front is reported in log space vs the exp-restored reality|new §V invariants V46rn (log⊗distribution composition) ∧ V47st (boundary input guards); tasks T48kw/T49dr/T50vb|V46rn,V47st,T48kw,T49dr,T50vb
+B20qt|2026-09-30|the v1 port shipped mmux_vite's closed-form 2nd-order identity as a "standard approximation for d&gt;3" (V9gh wording) — mmux_vite SPEC §B B26nc proved it UNDERDETERMINED for d≥4 (every pair inferred from only d first/total gaps; pair sums collapse to 0 at d=4 ∧ go negative beyond — typical 4–25-parameter studies produced scientifically invalid interactions), ∧ its raw-product form was not translation-invariant under <code>f→f+c</code> (B28pp: drift ∝ c when mean≫std, e.g. stress in Pa) ∧ differed from the scipy point estimator displayed alongside it|port mmux_vite T31rb (PR#649): exact joint-pair estimator (independent C stream, <code>S_ij=Var(E[Y|X_i,X_j])/V−S_i−S_j</code>, EXACT any d), scipy-<code>saltelli_2010</code>-pinned centered-product algebra, shared-row bootstrap, order masses w/ zero-variance null; new §V invariant V48tr ∧ task T51pq; old file's inlined-duplicate Ishigami math replaced by production-helper benchmarks|V48tr,V9gh,T51pq
+B21ru|2026-10-01|<code>SumoSession.grid</code> inverse-mapped the response key but not its COMPANION series: the engine hangs the predicted-std column off the MAPPED response name (<code>y1_std</code>), which passed through <code>get_inverse_mapping()</code> unknown-key-passthrough → <code>GridResult.data</code> carried <code>y1_std</code> for an underscored QoI (mmux's V47pk route test caught it: their FE looks <code>gridData[qoi + "_std"]</code> up, a mapped-name leak camelCases on the wire ∧ the lookup misses → silent plot gaps)|grid loop renames <code>{mapped_response}_*</code> companions to <code>{response}_*</code> (suffix kept) beside the plain response rename; regression test renames the fixture QoI to <code>max_abs_stress</code> ∧ asserts no <code>y1*</code> key ∧ std companions ⊆ {<code>max_abs_stress_std</code>}|V21pf
+B22wk|2026-10-14|py3.14 flipped the Linux multiprocessing default start method fork→forkserver: <code>dakota_object.future_exec</code>'s bare <code>ProcessPoolExecutor(1)</code> child re-imports modules fresh, so in-process monkeypatches never reach the engine call — 3 <code>test_dakota_object.py</code> tests fail on py3.14 ONLY (same wheel 6.24.13 ∧ control 1.5.11 both green under 3.13 → interpreter, ⊥ engine): real Dakota parse errors surface where mocked diagnostics are asserted (assert 'Some real Dakota parse error before abort' in …dummy conf)|<code>future_exec</code> passes <code>mp_context=multiprocessing.get_context("fork")</code> (V50gm — explicit context, ⊥ platform default; process isolation for engine containment unchanged); the 3 tests are themselves the regression guard — green on the 3.14 matrix leg|V50gm,T55kd
+B23rt|2026-10-15|the first <code>windows-latest</code> CI leg failed ALL 16 test modules at collection (<code>TypeError: LoadLibrary() argument 1 must be str, not None</code>): <code>wiofiles</code>' wurlitzer-pattern module-level <code>ctypes.CDLL(None)</code>/<code>PyDLL(None)</code> + <code>stdout</code>/<code>stderr</code> symbol lookups are POSIX/macOS semantics — win32 LoadLibrary rejects None ∧ the UCRT exports the FILE<em>s via <code>__acrt_iob_func</code>, not <code>stdout</code> symbols — the 6.24.13 win wheels existed, but ⊥ anyone had exercised THIS package's import layer on Windows|"win32" branch binds the shared UCRT (<code>ucrtbase.dll</code>): <code>__acrt_iob_func(1/2)</code> for the FILE</em>s + <code>fflush</code>, POSIX path byte-identical; the <code>tests-windows</code> leg (T55kd) is the standing guard — engine-execution capture semantics on win32 stay CI-proven, ⊥ assumed|T55kd</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../porting/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Provenance / Porting">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Provenance / Porting
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      
+  <div class="md-copyright">
+    <div class="md-copyright__highlight sumo-footer-links">
+      <a href="https://itis.swiss/who-we-are/contact/" target="_blank" rel="noopener">Contact IT'IS</a>
+      <span class="sumo-footer-sep">&middot;</span>
+      <a href="https://itis.swiss" target="_blank" rel="noopener">IT'IS Website</a>
+      <span class="sumo-footer-sep">&middot;</span>
+      <a href="https://itis.swiss/who-we-are/" target="_blank" rel="noopener">About IT'IS</a>
+    </div>
+    <div class="md-copyright__highlight">
+      © IT'IS Foundation
+    </div>
+  </div>
+
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "content.code.copy", "content.code.annotate", "toc.integrate", "search.suggest", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
