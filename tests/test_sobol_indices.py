@@ -125,27 +125,108 @@ class TestSobolArbitraryDPairEstimator:
     but now drives the PRODUCTION algebra helpers (no inlined duplicate math).
     """
 
-    def test_sobol_indices_ishigami_analytical(self):
+    def test_sobol_indices_ishigami_analytical(self, vv):
         """§R1 acceptance gate (production algebra): Ishigami indices match analytical."""
-        alg, _ = _run_algebra_on_analytic(_ishigami, d=3, n=2**14, seed=42)
+        alg, boot = _run_algebra_on_analytic(_ishigami, d=3, n=2**14, seed=42)
 
+        first_ref = [0.314, 0.442, 0.0]
+        total_ref = [0.558, 0.442, 0.244]
+        second_ref = [0.0, 0.244, 0.0]
+        scenario = "Ishigami, production algebra, n=2^14, seed=42"
+        ci_half = np.stack(
+            [
+                (np.asarray(boot["first"])[:, 1] - np.asarray(boot["first"])[:, 0]) / 2,
+                (np.asarray(boot["total"])[:, 1] - np.asarray(boot["total"])[:, 0]) / 2,
+            ],
+            axis=1,
+        )
+        ii, jj = np.triu_indices(3, k=1)
         # first-order: S1≈0.314, S2≈0.442, S3≈0; total: 0.558/0.442/0.244
-        for i, expect in enumerate([0.314, 0.442, 0.0]):
-            assert alg["first"][i] == pytest.approx(expect, abs=0.05)
-        for i, expect in enumerate([0.558, 0.442, 0.244]):
-            assert alg["total"][i] == pytest.approx(expect, abs=0.05)
+        for i, expect in enumerate(first_ref):
+            vv.gate(
+                "ISH",
+                f"S1_x{i + 1}",
+                float(alg["first"][i]),
+                rule="close",
+                reference=expect,
+                threshold=0.05,
+                scenario=scenario,
+                seed=42,
+                data=(
+                    {
+                        "first": np.asarray(alg["first"]),
+                        "total": np.asarray(alg["total"]),
+                        "first_ref": first_ref,
+                        "total_ref": total_ref,
+                        "second": np.asarray(alg["second"])[ii, jj],
+                        "second_ref": second_ref,
+                        "ci_half": ci_half,
+                        "m1": float(alg["m1"]),
+                        "m2": float(alg["m2"]),
+                        "pair_labels": ["x1·x2", "x1·x3", "x2·x3"],
+                    }
+                    if i == 0
+                    else None
+                ),
+            )
+        for i, expect in enumerate(total_ref):
+            vv.gate(
+                "ISH",
+                f"ST_x{i + 1}",
+                float(alg["total"][i]),
+                rule="close",
+                reference=expect,
+                threshold=0.05,
+                scenario=scenario,
+                seed=42,
+            )
 
         # second-order: S_12≈0, S_13≈0.244, S_23≈0
-        assert alg["second"][0, 1] == pytest.approx(0.0, abs=0.05)
-        assert alg["second"][0, 2] == pytest.approx(0.244, abs=0.05)
-        assert alg["second"][1, 2] == pytest.approx(0.0, abs=0.05)
+        for (a, b), expect in zip([(0, 1), (0, 2), (1, 2)], second_ref):
+            vv.gate(
+                "ISH",
+                f"S2_x{a + 1}x{b + 1}",
+                float(alg["second"][a, b]),
+                rule="close",
+                reference=expect,
+                threshold=0.05,
+                scenario=scenario,
+                seed=42,
+            )
 
         # masses over unique ANOVA terms, identity exact per replicate
-        assert alg["m1"] == pytest.approx(0.756, abs=0.05)
-        assert alg["m2"] == pytest.approx(0.244, abs=0.05)
-        assert alg["m1"] + alg["m2"] + alg["r"] == pytest.approx(1.0, abs=1e-12)
+        vv.gate(
+            "ISH",
+            "M1 (first-order mass)",
+            float(alg["m1"]),
+            rule="close",
+            reference=0.756,
+            threshold=0.05,
+            scenario=scenario,
+            seed=42,
+        )
+        vv.gate(
+            "ISH",
+            "M2 (second-order mass)",
+            float(alg["m2"]),
+            rule="close",
+            reference=0.244,
+            threshold=0.05,
+            scenario=scenario,
+            seed=42,
+        )
+        vv.gate(
+            "ISH",
+            "order-mass closure M1+M2+R",
+            float(alg["m1"] + alg["m2"] + alg["r"]),
+            rule="close",
+            reference=1.0,
+            threshold=1e-12,
+            scenario=scenario,
+            seed=42,
+        )
 
-    def test_sobol_second_order_additive_d8(self):
+    def test_sobol_second_order_additive_d8(self, vv):
         """Additive d=8 benchmark: every pair ≈ 0 within 3·bootstrap-CI."""
 
         def f(x):
@@ -166,12 +247,45 @@ class TestSobolArbitraryDPairEstimator:
         # no real interactions -> every pair estimate sits inside 3x its own
         # shared-bootstrap CI half-width (observed ~1e-4 at n=4096)
         half_pair = (boot["second"][:, 1] - boot["second"][:, 0]) / 2.0
-        assert np.all(np.abs(s_ij) <= 3 * half_pair + 1e-9)
+        scenario = "additive d=8 benchmark, seed=7: no false interactions"
+        vv.gate(
+            "SOB-ADD8",
+            "all pairs within 3x own CI",
+            np.abs(s_ij),
+            rule="le_all",
+            threshold=3 * half_pair + 1e-9,
+            scenario=scenario,
+            seed=7,
+            data={
+                "observed": s_ij,
+                "ci_half": half_pair,
+                "reference": np.zeros(len(s_ij)),
+                "labels": [f"x{i + 1}·x{j + 1}" for i, j in zip(ii, jj)],
+                "title": "additive d=8: all pairs ≈ 0",
+            },
+        )
         half_m2 = float(boot["m2"][1] - boot["m2"][0]) / 2.0
-        assert abs(alg["m2"]) <= 3 * half_m2 + 1e-9
-        assert alg["m1"] + alg["m2"] + alg["r"] == pytest.approx(1.0, abs=1e-12)
+        vv.gate(
+            "SOB-ADD8",
+            "M2 mass within 3x CI",
+            abs(float(alg["m2"])),
+            rule="le",
+            threshold=3 * half_m2 + 1e-9,
+            scenario=scenario,
+            seed=7,
+        )
+        vv.gate(
+            "SOB-ADD8",
+            "order-mass closure M1+M2+R",
+            float(alg["m1"] + alg["m2"] + alg["r"]),
+            rule="close",
+            reference=1.0,
+            threshold=1e-12,
+            scenario=scenario,
+            seed=7,
+        )
 
-    def test_sobol_second_order_pair_interaction_d5(self):
+    def test_sobol_second_order_pair_interaction_d5(self, vv):
         """Pair-interaction d=5: S_12 recovers the analytic value exactly."""
 
         def f(x):
@@ -195,13 +309,36 @@ class TestSobolArbitraryDPairEstimator:
         half_pair = (boot["second"][:, 1] - boot["second"][:, 0]) / 2.0
         ii, jj = np.triu_indices(5, k=1)
         s_all = alg["second"][ii, jj]
-        assert s_all[0] == pytest.approx(
-            s12_true, abs=max(0.01, 3 * float(half_pair[0]))
+        scenario = "pair-interaction d=5 benchmark, seed=11: one true pair f=2*x1*x2"
+        vv.gate(
+            "SOB-PAIR5",
+            "S_12 vs analytical",
+            float(s_all[0]),
+            rule="close",
+            reference=float(s12_true),
+            threshold=max(0.01, 3 * float(half_pair[0])),
+            scenario=scenario,
+            seed=11,
+            data={
+                "observed": s_all,
+                "ci_half": half_pair,
+                "reference": np.r_[float(s12_true), np.zeros(len(s_all) - 1)],
+                "labels": [f"x{i + 1}·x{j + 1}" for i, j in zip(ii, jj)],
+                "title": "pair-interaction d=5: S_12 = analytic",
+            },
         )
         # all remaining pairs are truly zero -> within their own 3 CIs
-        assert np.all(np.abs(s_all[1:]) <= 3 * half_pair[1:] + 1e-9)
+        vv.gate(
+            "SOB-PAIR5",
+            "other pairs within 3x own CI",
+            np.abs(s_all[1:]),
+            rule="le_all",
+            threshold=3 * half_pair[1:] + 1e-9,
+            scenario=scenario,
+            seed=11,
+        )
 
-    def test_sobol_second_order_pair_quadratic_d10(self):
+    def test_sobol_second_order_pair_quadratic_d10(self, vv):
         """>=10-dim analytic benchmark: one known pair in d=10."""
         rng = np.random.default_rng(3)
         a = rng.uniform(0.5, 2.0, 10)
@@ -215,19 +352,62 @@ class TestSobolArbitraryDPairEstimator:
         vtot = float(np.sum(a**2) * (np.pi**2 / 3)) + v12
         s01_true = v12 / vtot
         half = float(boot["m2"][1] - boot["m2"][0]) / 2.0
-        assert alg["second"][0, 1] == pytest.approx(s01_true, abs=max(0.01, 3 * half))
+        scenario = "pair-quadratic d=10 benchmark, seed=5 (f = a@x + 1.5*x1*x2)"
+        vv.gate(
+            "SOB-PAIRQ10",
+            "S_12 vs analytical",
+            float(alg["second"][0, 1]),
+            rule="close",
+            reference=float(s01_true),
+            threshold=max(0.01, 3 * half),
+            scenario=scenario,
+            seed=5,
+        )
         # d=10 is inside the 4-25 target window: M2 captures the true mass
-        assert alg["m2"] == pytest.approx(s01_true, abs=max(0.01, 3 * half))
+        vv.gate(
+            "SOB-PAIRQ10",
+            "M2 mass vs analytical",
+            float(alg["m2"]),
+            rule="close",
+            reference=float(s01_true),
+            threshold=max(0.01, 3 * half),
+            scenario=scenario,
+            seed=5,
+        )
         # the 44 zero pairs must each stay within 3x their OWN bootstrap CI -
         # pairs touching a strong main effect carry visibly larger joint-index
         # noise, which a flat absolute tolerance would misjudge as bias
         half_pair = (boot["second"][:, 1] - boot["second"][:, 0]) / 2.0
         ii, jj = np.triu_indices(10, k=1)
         s_all = alg["second"][ii, jj]
-        assert np.all(np.abs(s_all[1:]) <= 3 * half_pair[1:] + 1e-9)
-        assert np.sum(s_all) == pytest.approx(s01_true, abs=max(0.01, 3 * half))
+        vv.gate(
+            "SOB-PAIRQ10",
+            "zero pairs within 3x own CI",
+            np.abs(s_all[1:]),
+            rule="le_all",
+            threshold=3 * half_pair[1:] + 1e-9,
+            scenario=scenario,
+            seed=5,
+            data={
+                "observed": s_all,
+                "ci_half": half_pair,
+                "reference": np.r_[float(s01_true), np.zeros(len(s_all) - 1)],
+                "labels": [f"{i + 1}{j + 1}" for i, j in zip(ii, jj)],
+                "title": "pair-quadratic d=10: 45 pairs",
+            },
+        )
+        vv.gate(
+            "SOB-PAIRQ10",
+            "sum of pairs vs analytical",
+            float(np.sum(s_all)),
+            rule="close",
+            reference=float(s01_true),
+            threshold=max(0.01, 3 * half),
+            scenario=scenario,
+            seed=5,
+        )
 
-    def test_sobol_second_order_not_degenerate_vs_b26nc(self):
+    def test_sobol_second_order_not_degenerate_vs_b26nc(self, vv):
         """B26nc regression: the retired identity leaks mass as a NEGATIVE pair.
 
         For f = Ishigami(x1,x2,x3) + additive(x4,x5) the old
@@ -243,21 +423,62 @@ class TestSobolArbitraryDPairEstimator:
 
         alg, boot = _run_algebra_on_analytic(f, d=5, seed=13)
         # true interaction: only S_13 ≈ 0.244 (diluted by the additive rest)
-        assert alg["second"][0, 2] > 0.1
+        half_all = (boot["second"][:, 1] - boot["second"][:, 0]) / 2.0
+        scenario = "Ishigami+additive d=5 fixture, seed=13 (V48tr vs retired identity)"
+        vv.gate(
+            "SOB-B26NC",
+            "S_13 (real interaction present)",
+            float(alg["second"][0, 2]),
+            rule="gt",
+            threshold=0.1,
+            scenario=scenario,
+            seed=13,
+        )
         half45 = float(boot["second"][9, 1] - boot["second"][9, 0]) / 2.0  # pair (3,4)
-        assert abs(alg["second"][3, 4]) <= max(0.01, 3 * half45), (
-            "non-interacting pair must not carry negative mass"
+        vv.gate(
+            "SOB-B26NC",
+            "S_45 (non-interacting pair mass)",
+            abs(float(alg["second"][3, 4])),
+            rule="le",
+            threshold=max(0.01, 3 * half45),
+            scenario=scenario + ": non-interacting pair must not carry negative mass",
+            seed=13,
         )
         # what the OLD identity would have produced, from the same first/total:
         u = alg["total"] - alg["first"]
         old_s45 = (u[3] + u[4] - (u[0] + u[1] + u[2])) / 2.0
-        assert old_s45 < -0.1, (
-            "regression guard: old identity is provably degenerate here"
+        vv.gate(
+            "SOB-B26NC",
+            "retired identity S_45 (regression guard)",
+            float(old_s45),
+            rule="lt",
+            threshold=-0.1,
+            scenario=scenario + ": old identity is provably degenerate here",
+            seed=13,
+            data={
+                "observed": [
+                    float(alg["second"][0, 2]),
+                    float(alg["second"][3, 4]),
+                    float(old_s45),
+                ],
+                "ci_half": [float(half_all[1]), half45, 0.0],
+                "reference": None,
+                "labels": ["S13 (real)", "S45 (new est.)", "S45 (retired id.)"],
+                "title": "B26nc degeneracy regression",
+            },
         )
         # new estimator's total pair mass stays physically sane
-        assert abs(alg["m2"] - alg["second"][0, 2]) <= 0.05
+        vv.gate(
+            "SOB-B26NC",
+            "|M2 - S_13| (pair mass sanity)",
+            abs(float(alg["m2"] - alg["second"][0, 2])),
+            rule="le",
+            threshold=0.05,
+            scenario=scenario,
+            seed=13,
+        )
 
-    def test_order_mass_identity_any_d(self):
+    def test_order_mass_identity_any_d(self, vv):
         """M1+M2+R=1 exactly (closure), for any d including d=2."""
         for d, seed in [(2, 1), (4, 2), (8, 3)]:
 
@@ -268,7 +489,16 @@ class TestSobolArbitraryDPairEstimator:
                 return main
 
             alg, _ = _run_algebra_on_analytic(f, d=d, n=2**10, seed=seed)
-            assert alg["m1"] + alg["m2"] + alg["r"] == pytest.approx(1.0, abs=1e-12)
+            vv.gate(
+                "SOB-CLOSURE",
+                f"order-mass closure M1+M2+R (d={d})",
+                float(alg["m1"] + alg["m2"] + alg["r"]),
+                rule="close",
+                reference=1.0,
+                threshold=1e-12,
+                scenario=f"closure holds by construction for any d, d={d}, seed={seed}",
+                seed=seed,
+            )
 
 
 class TestSobolEstimatorInvariants:
@@ -285,7 +515,7 @@ class TestSobolEstimatorInvariants:
     def _f(x):
         return 2 * x[:, 0] * x[:, 1] + np.sin(x[:, 2]) + np.abs(x[:, 3])
 
-    def test_indices_invariant_under_output_translation(self):
+    def test_indices_invariant_under_output_translation(self, vv):
         """Adding a constant offset to EVERY model output moves NO index.
 
         Raw-product estimators drift proportionally to the offset (units
@@ -301,14 +531,25 @@ class TestSobolEstimatorInvariants:
         algc = _sobol_algebra(
             f_A + offset, f_B + offset, f_AB + offset, f_U + offset, f_V + offset, pairs
         )
-        np.testing.assert_allclose(algc["first"], alg0["first"], atol=1e-8)
-        np.testing.assert_allclose(algc["total"], alg0["total"], atol=1e-8)
-        np.testing.assert_allclose(algc["second"], alg0["second"], atol=1e-8)
-        assert algc["m1"] == pytest.approx(alg0["m1"], abs=1e-8)
-        assert algc["m2"] == pytest.approx(alg0["m2"], abs=1e-8)
-        assert algc["r"] == pytest.approx(alg0["r"], abs=1e-8)
+        max_shift = max(
+            float(np.max(np.abs(algc["first"] - alg0["first"]))),
+            float(np.max(np.abs(algc["total"] - alg0["total"]))),
+            float(np.max(np.abs(algc["second"] - alg0["second"]))),
+            abs(float(algc["m1"] - alg0["m1"])),
+            abs(float(algc["m2"] - alg0["m2"])),
+            abs(float(algc["r"] - alg0["r"])),
+        )
+        vv.gate(
+            "SOB-TRANS",
+            "max index shift under f -> f + 500",
+            max_shift,
+            rule="le",
+            threshold=1e-8,
+            scenario="translation invariance, offset ~100x output std, seed=21",
+            seed=21,
+        )
 
-    def test_algebra_matches_scipy_point_estimator(self):
+    def test_algebra_matches_scipy_point_estimator(self, vv):
         """The displayed points ARE the scipy estimator: _sobol_algebra is the
         single runtime source (no scipy call remains), so this parity test is
         what pins evaluate_sobol_indices output to scipy.stats.sobol_indices."""
@@ -329,14 +570,29 @@ class TestSobolEstimatorInvariants:
             n=n,
         )
         alg = _sobol_algebra(f_A, f_B, f_AB, f_U, f_V, pairs)
-        np.testing.assert_allclose(
-            alg["first"], np.atleast_1d(si.first_order), atol=1e-9
+        scenario = "scipy saltelli_2010 parity pin, d=4 n=1024, seed=22"
+        vv.gate(
+            "SOB-SCIPY",
+            "first-order parity vs scipy",
+            np.asarray(alg["first"], dtype=float),
+            rule="allclose",
+            reference=np.atleast_1d(si.first_order),
+            threshold=1e-9,
+            scenario=scenario,
+            seed=22,
         )
-        np.testing.assert_allclose(
-            alg["total"], np.atleast_1d(si.total_order), atol=1e-9
+        vv.gate(
+            "SOB-SCIPY",
+            "total-order parity vs scipy",
+            np.asarray(alg["total"], dtype=float),
+            rule="allclose",
+            reference=np.atleast_1d(si.total_order),
+            threshold=1e-9,
+            scenario=scenario,
+            seed=22,
         )
 
-    def test_zero_variance_sample_sets_var_zero(self):
+    def test_zero_variance_sample_sets_var_zero(self, vv):
         """V43pt/B28pp algebra seam: constant samples flag var_zero (the response
         layer turns that into null order contributions, not fake 0/0/0 masses)."""
         from itis_sumo.evaluate.funs_evaluate import _sobol_algebra
@@ -350,11 +606,33 @@ class TestSobolEstimatorInvariants:
             np.empty((0, n)),
             np.empty((0, 2), dtype=int),
         )
-        assert alg["var_zero"] is True
-        assert alg["m1"] == 0.0 and alg["m2"] == 0.0 and alg["r"] == 0.0
+        vv.gate(
+            "SOB-ZEROVAR",
+            "var_zero flag on constant samples",
+            bool(alg["var_zero"]),
+            rule="equals",
+            reference=True,
+            scenario="all-constant sample sets -> var_zero, null masses",
+        )
+        vv.gate(
+            "SOB-ZEROVAR",
+            "null masses on constant samples",
+            [float(alg["m1"]), float(alg["m2"]), float(alg["r"])],
+            rule="equals",
+            reference=[0.0, 0.0, 0.0],
+            scenario="all-constant sample sets -> var_zero, null masses",
+        )
         # and a live sample does NOT set the flag
         alg_live, _ = _run_algebra_on_analytic(self._f, d=4, n=2**8, seed=23)
-        assert alg_live["var_zero"] is False
+        vv.gate(
+            "SOB-ZEROVAR",
+            "var_zero flag on live samples",
+            bool(alg_live["var_zero"]),
+            rule="equals",
+            reference=False,
+            scenario="live (varying) sample sets do not set var_zero, seed=23",
+            seed=23,
+        )
 
 
 class TestDegenerateResponses:

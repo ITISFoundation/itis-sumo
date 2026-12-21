@@ -1,6 +1,7 @@
-.PHONY: help sync docs-serve docs-serve-docker docs-build docs-figures docs-forward test lint format typecheck prek pre-commit validate publish-testpypi-dev clean
+.PHONY: help sync docs-serve docs-serve-docker docs-build docs-figures docs-forward test lint format typecheck prek pre-commit validate vv-export publish-testpypi-dev clean
 
 DOCS_PORT := 7777
+VV_DIR ?= vv-bundle
 
 help:
 	@echo "Available targets:"
@@ -16,6 +17,7 @@ help:
 	@echo "  typecheck     - run ty check"
 	@echo "  prek          - run all commit-time hooks (ruff + ty + file hygiene) on the whole repo"
 	@echo "  validate      - run itis-sumo's Dakota engine probe"
+	@echo "  vv-export     - run the V&V suite with --vv-export (deterministic results bundle for Veritas)"
 	@echo "  publish-testpypi-dev - create and upload next .devN release to TestPyPI"
 	@echo "  clean         - remove build artifacts (site/, dist/, __pycache__)"
 
@@ -73,6 +75,16 @@ pre-commit: prek ## backward-compatible alias for prek
 
 validate:
 	uv run itis-sumo validate
+
+# Canonical single command for the V&V results bundle (MMVV-75): runs the
+# analytical tier (26 tests, real Dakota) plus the Sobol'/Ishigami acceptance
+# gates (14 tests, marked `unit` - included by path since -m analytical would
+# deselect them) and writes data + figures + provenance to $(VV_DIR). The
+# gates remain plain pytest assertions, so a non-zero exit here IS the gate
+# verdict. --group docs provides matplotlib for the figures; without it the
+# data half is still written. Contract: docs/VV_RESULTS_EXPORT.md.
+vv-export:
+	uv run --group docs pytest tests/test_metamodeling_analytical.py tests/test_sobol_indices.py --vv-export $(VV_DIR)
 
 
 publish-testpypi-dev:

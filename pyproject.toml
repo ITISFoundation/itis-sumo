@@ -54,6 +54,11 @@ Documentation = "https://itisfoundation.github.io/itis-sumo/"
 [project.scripts]
 itis-sumo = "itis_sumo.cli:main"
 
+# V&V results-export pytest plugin (--vv-export); inert unless the flag is
+# passed. Contract: docs/VV_RESULTS_EXPORT.md.
+[project.entry-points.pytest11]
+itis-sumo-vvexport = "itis_sumo.vvexport.plugin"
+
 
 
 [dependency-groups]

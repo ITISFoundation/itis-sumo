@@ -166,6 +166,52 @@ jobs:
       #     fail_ci_if_error: true
       #     disable_search: true
 
+  # V&V results bundle (MMVV-75): the canonical `make vv-export` run, published
+  # as a CI artifact so the Veritas metamodeling V&V report lane (MMVV-76) can
+  # consume the same pinned suite's export instead of re-implementing it. Runs
+  # the identical gates as a byproduct - a red gate fails this job like any
+  # other tier. Contract: docs/VV_RESULTS_EXPORT.md.
+  vv-export:
+    runs-on: ubuntu-latest
+    needs:
+      - detect_changes
+      - prek
+    if: needs.detect_changes.outputs.py == 'true' || needs.detect_changes.outputs.ci == 'true'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.0
+
+      - name: Resolve dependencies (incl. docs group for figures)
+        run: uv sync --all-groups --python 3.13
+
+      - name: Run V&V suite with results export
+        run: make vv-export
+
+      - name: Assert figures rendered (docs group should be installed)
+        run: |
+          uv run --python 3.13 python - <<'PY'
+          import json, sys
+          bundle = json.load(open("vv-bundle/results.json"))
+          if not bundle["figures"]["generated"]:
+              sys.exit(f"figures not generated: {bundle['figures'].get('reason')}")
+          if any(not item.get("generated") for item in bundle["figures"]["items"]):
+              sys.exit("some figures failed: " + json.dumps(bundle["figures"]["items"]))
+          PY
+
+      - name: Upload results bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: vv-results-bundle-${{ github.sha }}
+          path: vv-bundle/
+          retention-days: 30
+
   # Windows platform proof (T55kd): 6.24.13 is the first itis-dakota release
   # shipping win_amd64 wheels. Single 3.14 leg — doubles as proof the cp314
   # win wheel installs AND the py3.14 spawn-default path works (fork-only mock

@@ -27,7 +27,19 @@ process per test — nothing here is mocked. Re-run locally with:
 ```sh
 uv run pytest -m analytical    # Dakota-backed integration tests
 uv run pytest                  # full suite, standalone
+make vv-export                 # deterministic results bundle (data + figures + provenance)
 ```
+
+## Results export for report rendering
+
+Every numeric gate in the analytical tier and the Ishigami/Sobol' acceptance
+gate is recorded — and asserted — through a shared `vv.gate()` call, so a
+single command (`make vv-export`) additionally emits a machine-readable
+results bundle (JSON/CSV + deterministic figures + provenance) for the
+ITIS-branded V&V report rendered in Veritas. The pytest tiers remain the
+authoritative correctness gate: the bundle is a byproduct of the same run and
+cannot weaken or skip an assertion. Bundle contract:
+[`VV_RESULTS_EXPORT.md`](https://github.com/ITISFoundation/itis-sumo/blob/main/docs/VV_RESULTS_EXPORT.md).
 
 ## Test functions
 

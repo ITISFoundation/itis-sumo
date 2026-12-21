@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from scipy.special import erfinv
+from scipy.stats import chi2, norm, uniform
 
 from itis_sumo.data.funs_data_processing import create_manual_uq_samples
 from itis_sumo.evaluate.funs_evaluate import (
@@ -38,6 +39,31 @@ from itis_sumo.evaluate.funs_evaluate import (
     evaluate_sumo_manual_crossvalidation,
     evaluate_sumo_on_grid,
 )
+
+# V&V export instrumentation (MMVV-75): every numeric gate in this file goes
+# through the `vv` fixture's `gate()` — which evaluates the same threshold and
+# raises AssertionError exactly like the bare `assert` it replaces — and
+# optionally carries `data` series for the report figures. The pytest tier
+# stays the authoritative gate; `--vv-export` only serializes what these calls
+# already record. See docs/VV_RESULTS_EXPORT.md.
+
+
+def _curve(f, lo: float, hi: float, n: int = 200) -> dict:
+    """Dense analytical reference curve for report figures.
+
+    Presentation data only — gate thresholds stay on the recorded eval points.
+    """
+    x = np.linspace(lo, hi, n)
+    return {"curve_x": x, "curve_y": f(x)}
+
+
+def _hist(samples: np.ndarray) -> dict:
+    """Histogram summary of propagated UQ samples (report figure only)."""
+    lo = float(np.floor(samples.min()))
+    hi = float(np.ceil(samples.max()))
+    edges = np.linspace(lo, hi, 41)
+    counts, _ = np.histogram(samples, bins=edges)
+    return {"hist_edges": edges, "hist_counts": counts}
 
 
 @pytest.fixture
@@ -106,7 +132,7 @@ def _manual_uq_propagate(
 class TestSurrogateAccuracy:
     """Category B: Surrogate Model Accuracy."""
 
-    def test_exact_interpolation_at_training_points(self, run_dir):
+    def test_exact_interpolation_at_training_points(self, run_dir, vv):
         """B1: GP surrogate must reproduce training data almost exactly at training points."""
         x_train = np.linspace(0, 1, 15)
         y_train = 2 * x_train + 1
@@ -116,9 +142,24 @@ class TestSurrogateAccuracy:
         eval_file = _write_processed(pd.DataFrame({"x": x_train}), run_dir / "eval.txt")
 
         result = evaluate_sumo(run_dir, train_file, eval_file, ["x"], "y")
-        np.testing.assert_allclose(result["y_hat"], y_train, atol=1e-3)
+        vv.gate(
+            "B1",
+            "interpolation error at training points",
+            result["y_hat"],
+            rule="allclose",
+            reference=y_train,
+            threshold=1e-3,
+            scenario="f(x)=2x+1, N=15; GP replay evaluated at its own training points",
+            data={
+                "x": x_train,
+                "reference": y_train,
+                "predicted": result["y_hat"],
+                **_curve(lambda x: 2 * x + 1, 0.0, 1.0),
+                "title": "exact interpolation, f(x)=2x+1, N=15",
+            },
+        )
 
-    def test_linear_function_matches_analytical(self, run_dir):
+    def test_linear_function_matches_analytical(self, run_dir, vv):
         """B2: f(x) = 2x + 1: GP surrogate should reproduce this near-exactly."""
         x_train = np.linspace(0, 1, 20)
         train_file = _write_processed(
@@ -131,10 +172,26 @@ class TestSurrogateAccuracy:
         result = evaluate_sumo(run_dir, train_file, eval_file, ["x"], "y")
         expected = 2 * x_eval + 1
         rmse, r2 = _rmse(expected, result["y_hat"]), _r2(expected, result["y_hat"])
-        assert rmse < 1e-2
-        assert r2 > 0.99
+        scenario = "f(x)=2x+1, N=20 training, 5 eval points"
+        vv.gate(
+            "B2",
+            "rmse",
+            rmse,
+            rule="lt",
+            threshold=1e-2,
+            scenario=scenario,
+            data={
+                "x": x_eval,
+                "reference": expected,
+                "predicted": result["y_hat"],
+                "std": result["y_std_hat"],
+                **_curve(lambda x: 2 * x + 1, 0.0, 1.0),
+                "title": "linear f(x)=2x+1, N=20",
+            },
+        )
+        vv.gate("B2", "r2", r2, rule="gt", threshold=0.99, scenario=scenario)
 
-    def test_quadratic_function_matches_analytical(self, run_dir):
+    def test_quadratic_function_matches_analytical(self, run_dir, vv):
         """B3: f(x) = x^2: GP surrogate should approximate within a looser tolerance."""
         x_train = np.linspace(0, 1, 30)
         train_file = _write_processed(
@@ -147,10 +204,26 @@ class TestSurrogateAccuracy:
         result = evaluate_sumo(run_dir, train_file, eval_file, ["x"], "y")
         expected = x_eval**2
         rmse, r2 = _rmse(expected, result["y_hat"]), _r2(expected, result["y_hat"])
-        assert rmse < 1e-2
-        assert r2 > 0.99
+        scenario = "f(x)=x^2, N=30 training, 5 eval points"
+        vv.gate(
+            "B3",
+            "rmse",
+            rmse,
+            rule="lt",
+            threshold=1e-2,
+            scenario=scenario,
+            data={
+                "x": x_eval,
+                "reference": expected,
+                "predicted": result["y_hat"],
+                "std": result["y_std_hat"],
+                **_curve(lambda x: x**2, 0.0, 1.0),
+                "title": "quadratic f(x)=x^2, N=30",
+            },
+        )
+        vv.gate("B3", "r2", r2, rule="gt", threshold=0.99, scenario=scenario)
 
-    def test_sinusoidal_function_within_tolerance(self, run_dir):
+    def test_sinusoidal_function_within_tolerance(self, run_dir, vv):
         """B4: f(x) = sin(x) on [0, 2pi]: looser tolerance, GP needs denser sampling."""
         x_train = np.linspace(0, 2 * np.pi, 50)
         train_file = _write_processed(
@@ -162,10 +235,33 @@ class TestSurrogateAccuracy:
 
         result = evaluate_sumo(run_dir, train_file, eval_file, ["x"], "y")
         expected = np.sin(x_eval)
-        assert _rmse(expected, result["y_hat"]) < 0.05
-        assert _r2(expected, result["y_hat"]) > 0.95
+        scenario = "f(x)=sin(x) on [0,2pi], N=50 training, 12 eval points"
+        vv.gate(
+            "B4",
+            "rmse",
+            _rmse(expected, result["y_hat"]),
+            rule="lt",
+            threshold=0.05,
+            scenario=scenario,
+            data={
+                "x": x_eval,
+                "reference": expected,
+                "predicted": result["y_hat"],
+                "std": result["y_std_hat"],
+                **_curve(np.sin, 0.1, 2 * np.pi - 0.1),
+                "title": "sinusoidal f(x)=sin(x), N=50",
+            },
+        )
+        vv.gate(
+            "B4",
+            "r2",
+            _r2(expected, result["y_hat"]),
+            rule="gt",
+            threshold=0.95,
+            scenario=scenario,
+        )
 
-    def test_logarithmic_function_within_tolerance(self, run_dir):
+    def test_logarithmic_function_within_tolerance(self, run_dir, vv):
         """B5: f(x) = ln(x) on [0.01, 2]: monotonic, unbounded derivative near 0.
 
         Eval points stay away from the extreme boundary (x=0.01) where that unbounded
@@ -183,9 +279,24 @@ class TestSurrogateAccuracy:
 
         result = evaluate_sumo(run_dir, train_file, eval_file, ["x"], "y")
         expected = np.log(x_eval)
-        assert _rmse(expected, result["y_hat"]) < 0.01
+        vv.gate(
+            "B5",
+            "rmse",
+            _rmse(expected, result["y_hat"]),
+            rule="lt",
+            threshold=0.01,
+            scenario="f(x)=ln(x) on [0.01,2], N=20 training, 6 eval points",
+            data={
+                "x": x_eval,
+                "reference": expected,
+                "predicted": result["y_hat"],
+                "std": result["y_std_hat"],
+                **_curve(np.log, 0.3, 1.9),
+                "title": "logarithmic f(x)=ln(x), N=20",
+            },
+        )
 
-    def test_rosenbrock_2d_harder_than_smooth_functions(self, run_dir):
+    def test_rosenbrock_2d_harder_than_smooth_functions(self, run_dir, vv):
         """B6: Rosenbrock (2D), non-convex curved valley - GP struggles more than on
         smooth low-order functions, but should still capture the rough shape and
         report non-trivial predictive uncertainty (surfpack variance)."""
@@ -206,15 +317,42 @@ class TestSurrogateAccuracy:
         result = evaluate_sumo(run_dir, train_file, eval_file, ["x", "y"], "z")
         expected = (1 - x_eval) ** 2 + 100 * (y_eval - x_eval**2) ** 2
         z_hat = np.array(result["z_hat"])
-        assert np.all(np.isfinite(z_hat))
+        vv.gate(
+            "B6",
+            "finite predictions",
+            z_hat,
+            rule="finite",
+            scenario="Rosenbrock 2D, 10x10 training grid, 4 corner eval points",
+        )
         normalized_rmse = _rmse(expected, z_hat) / (np.std(expected) + 1e-9)
+        assert "z_std_hat" in result
         # captures the rough shape (better than guessing the mean) but is
         # measurably worse than the near-exact fits on smooth low-order functions above
-        assert normalized_rmse < 1.0
-        assert "z_std_hat" in result
-        assert np.all(np.array(result["z_std_hat"]) > 0)
+        vv.gate(
+            "B6",
+            "normalized rmse",
+            float(normalized_rmse),
+            rule="lt",
+            threshold=1.0,
+            scenario="Rosenbrock 2D: better than mean-guess, worse than smooth fits",
+            data={
+                "x": x_eval,
+                "reference": expected,
+                "predicted": z_hat,
+                "std": np.array(result["z_std_hat"]),
+                "xlabel": "x (eval points along y = -x diagonal)",
+                "title": "Rosenbrock 2D corner points, 10x10 training grid",
+            },
+        )
+        vv.gate(
+            "B6",
+            "positive predictive std",
+            np.array(result["z_std_hat"]),
+            rule="positive",
+            scenario="Rosenbrock 2D: surfpack reports non-trivial uncertainty",
+        )
 
-    def test_convergence_with_training_size(self, run_dir):
+    def test_convergence_with_training_size(self, run_dir, vv):
         """B7: RMSE for f(x) = sin(x) should decrease as training size grows.
 
         Uses 3 full periods (domain [0, 6pi]) so that a sparse training set (N=6)
@@ -237,9 +375,20 @@ class TestSurrogateAccuracy:
             result = evaluate_sumo(sub_dir, train_file, eval_file, ["x"], "y")
             rmses[n] = _rmse(expected, result["y_hat"])
 
-        assert rmses[60] < rmses[15] < rmses[6]
+        vv.gate(
+            "B7",
+            "rmse strictly decreasing in N",
+            [rmses[6], rmses[15], rmses[60]],
+            rule="decreasing",
+            scenario="f(x)=sin(x) over [0,6pi], N in {6,15,60}, same 8 eval points",
+            data={
+                "n": [6, 15, 60],
+                "rmse": [rmses[6], rmses[15], rmses[60]],
+                "title": "sin(x), RMSE vs training size",
+            },
+        )
 
-    def test_variance_near_zero_at_training_points_grows_away(self, run_dir):
+    def test_variance_near_zero_at_training_points_grows_away(self, run_dir, vv):
         """B8: predictive variance ~0 at training points, larger when extrapolating far away."""
         x_train = np.linspace(0, 1, 15)
         train_file = _write_processed(
@@ -252,15 +401,36 @@ class TestSurrogateAccuracy:
         result = evaluate_sumo(run_dir, train_file, eval_file, ["x"], "y")
         std_hat = np.array(result["y_std_hat"])
         std_at_train, std_far = std_hat[:3], std_hat[3:]
-        assert np.all(std_at_train < 1e-3)
-        assert np.all(std_far > std_at_train.max())
+        scenario = "f(x)=2x+1, N=15; 3 eval points at training sites, 2 far away"
+        vv.gate(
+            "B8",
+            "max std at training points",
+            float(std_at_train.max()),
+            rule="lt",
+            threshold=1e-3,
+            scenario=scenario,
+            data={
+                "x": x_eval,
+                "std": std_hat,
+                "train_domain": [0.0, 1.0],
+                "title": "predictive std: ~0 at training sites, grows far away",
+            },
+        )
+        vv.gate(
+            "B8",
+            "min far-field std",
+            float(std_far.min()),
+            rule="gt",
+            threshold=float(std_at_train.max()),
+            scenario=scenario,
+        )
 
 
 @pytest.mark.analytical
 class TestAxisSweep:
     """Category C: Axis Sweep."""
 
-    def test_linear_2d_sweep_slopes_match_analytical(self, run_dir):
+    def test_linear_2d_sweep_slopes_match_analytical(self, run_dir, vv):
         """C1: f(x,y) = 2x + 3y: sweeping x gives slope 2, sweeping y gives slope 3."""
         rng = np.linspace(0, 1, 6)
         xx, yy = np.meshgrid(rng, rng)
@@ -276,10 +446,55 @@ class TestAxisSweep:
 
         slope_x = np.polyfit(results["x"]["x"], results["x"]["y_hat"], 1)[0]
         slope_y = np.polyfit(results["y"]["x"], results["y"]["y_hat"], 1)[0]
-        assert slope_x == pytest.approx(2.0, rel=0.05)
-        assert slope_y == pytest.approx(3.0, rel=0.05)
+        # no cut_values: the sweep holds the OTHER variable at the dataset mean
+        # (0.5 for linspace(0,1,6)); the reference lines below plot f at that cut
+        sweep_x, sweep_y = results["x"], results["y"]
+        xs = np.array(sweep_x["x"])
+        ys = np.array(sweep_y["x"])
+        scenario = (
+            "f(x,y)=2x+3y, 6x6 training grid, 11-point sweeps at dataset-mean cut"
+        )
+        vv.gate(
+            "C1",
+            "slope along x",
+            float(slope_x),
+            rule="rel",
+            reference=2.0,
+            threshold=0.05,
+            scenario=scenario,
+            data={
+                "sweeps": [
+                    {
+                        "axis": "x",
+                        "x": xs,
+                        "predicted": sweep_x["y_hat"],
+                        "slope_obs": float(slope_x),
+                        "slope_ref": 2.0,
+                        **_curve(lambda x: 2 * x + 1.5, xs.min(), xs.max()),
+                    },
+                    {
+                        "axis": "y",
+                        "x": ys,
+                        "predicted": sweep_y["y_hat"],
+                        "slope_obs": float(slope_y),
+                        "slope_ref": 3.0,
+                        **_curve(lambda y: 3 * y + 1.0, ys.min(), ys.max()),
+                    },
+                ],
+                "title": "linear f(x,y)=2x+3y axis sweeps",
+            },
+        )
+        vv.gate(
+            "C1",
+            "slope along y",
+            float(slope_y),
+            rule="rel",
+            reference=3.0,
+            threshold=0.05,
+            scenario=scenario,
+        )
 
-    def test_sinusoidal_sweep_rmse_within_tolerance(self, run_dir):
+    def test_sinusoidal_sweep_rmse_within_tolerance(self, run_dir, vv):
         """C2: f(x,y) = sin(x) + y: sweep along x (y fixed) should capture the oscillation."""
         x_rng = np.linspace(0, 2 * np.pi, 12)
         y_rng = np.linspace(0, 1, 12)
@@ -304,9 +519,29 @@ class TestAxisSweep:
 
         x_swept = np.array(results["x"]["x"])
         expected = np.sin(x_swept) + y_cut
-        assert _rmse(expected, results["x"]["y_hat"]) < 0.1
+        vv.gate(
+            "C2",
+            "sweep rmse",
+            _rmse(expected, results["x"]["y_hat"]),
+            rule="lt",
+            threshold=0.1,
+            scenario="f(x,y)=sin(x)+y swept along x at y=0.5, 15 sweep points",
+            data={
+                "sweeps": [
+                    {
+                        "axis": "x",
+                        "x": x_swept,
+                        "predicted": results["x"]["y_hat"],
+                        **_curve(
+                            lambda x: np.sin(x) + y_cut, x_swept.min(), x_swept.max()
+                        ),
+                    }
+                ],
+                "title": "sinusoidal sweep f(x,y)=sin(x)+y at cut y=0.5",
+            },
+        )
 
-    def test_custom_cut_values_match_analytical(self, run_dir):
+    def test_custom_cut_values_match_analytical(self, run_dir, vv):
         """C3: with a non-default cut value, sweep predictions should match f(x, cut_y)."""
         rng = np.linspace(0, 1, 6)
         xx, yy = np.meshgrid(rng, rng)
@@ -328,14 +563,37 @@ class TestAxisSweep:
 
         x_swept = np.array(results["x"]["x"])
         expected = 2 * x_swept + 3 * custom_cut_y
-        np.testing.assert_allclose(results["x"]["y_hat"], expected, atol=0.05)
+        vv.gate(
+            "C3",
+            "custom-cut sweep",
+            np.asarray(results["x"]["y_hat"], dtype=float),
+            rule="allclose",
+            reference=expected,
+            threshold=0.05,
+            scenario="f(x,y)=2x+3y swept along x at custom cut y=0.2, 9 points",
+            data={
+                "sweeps": [
+                    {
+                        "axis": "x",
+                        "x": x_swept,
+                        "predicted": results["x"]["y_hat"],
+                        **_curve(
+                            lambda x: 2 * x + 3 * custom_cut_y,
+                            x_swept.min(),
+                            x_swept.max(),
+                        ),
+                    }
+                ],
+                "title": "linear sweep f(x,y)=2x+3y at custom cut y=0.2",
+            },
+        )
 
 
 @pytest.mark.analytical
 class TestGridEvaluation:
     """Category D: Grid Evaluation."""
 
-    def test_grid_evaluation_linear_2d(self, run_dir):
+    def test_grid_evaluation_linear_2d(self, run_dir, vv):
         """D1: f(x,y) = x + y: predictions on a small 2D grid should match analytically.
 
         We compare the *set* of predicted values against the *set* of analytically
@@ -370,9 +628,24 @@ class TestGridEvaluation:
         y_vals = np.array(results["y"])
         z_sorted = np.sort(z_grid.ravel())
         expected_sorted = np.sort(x_vals + y_vals)
-        np.testing.assert_allclose(z_sorted, expected_sorted, atol=0.05)
+        vv.gate(
+            "D1",
+            "grid values vs analytical (sorted)",
+            z_sorted,
+            rule="allclose",
+            reference=expected_sorted,
+            threshold=0.05,
+            scenario="f=x+y on a 4x4 grid; sorted-set comparison (see D5 for orientation)",
+            data={
+                "x": x_vals,
+                "y": y_vals,
+                "z": z_grid,
+                "expected": x_vals + y_vals,
+                "title": "linear grid evaluation f=x+y",
+            },
+        )
 
-    def test_grid_evaluation_quadratic_2d(self, run_dir):
+    def test_grid_evaluation_quadratic_2d(self, run_dir, vv):
         """D2: f(x,y) = x^2 + y^2: same sorted-set comparison as D1, looser tolerance."""
         rng = np.linspace(-1, 1, 8)
         xx, yy = np.meshgrid(rng, rng)
@@ -396,7 +669,21 @@ class TestGridEvaluation:
         x_vals, y_vals = np.array(results["x"]), np.array(results["y"])
         z_sorted = np.sort(z_grid.ravel())
         expected_sorted = np.sort(x_vals**2 + y_vals**2)
-        assert _rmse(expected_sorted, z_sorted) < 0.05
+        vv.gate(
+            "D2",
+            "grid rmse vs analytical (sorted)",
+            _rmse(expected_sorted, z_sorted),
+            rule="lt",
+            threshold=0.05,
+            scenario="f=x^2+y^2 on a 5x5 grid; sorted-set comparison",
+            data={
+                "x": x_vals,
+                "y": y_vals,
+                "z": z_grid,
+                "expected": x_vals**2 + y_vals**2,
+                "title": "quadratic grid evaluation f=x^2+y^2",
+            },
+        )
 
     def test_grid_dimension_consistency(self, run_dir):
         """D3: NSAMPLESPERVAR=10 with 2 grid vars -> output shape (10, 10)."""
@@ -418,7 +705,7 @@ class TestGridEvaluation:
         )
         assert np.array(results["z"]).shape == (10, 10)
 
-    def test_grid_with_fixed_non_grid_variable(self, run_dir):
+    def test_grid_with_fixed_non_grid_variable(self, run_dir, vv):
         """D4: 3 inputs, 2 grid vars + 1 fixed var - the fixed var stays at its cut value."""
         rng = np.linspace(0, 1, 5)
         xx, yy, zz = np.meshgrid(rng, rng, rng)
@@ -449,9 +736,17 @@ class TestGridEvaluation:
             NSAMPLESPERVAR=4,
         )
 
-        np.testing.assert_allclose(results["z"], fixed_z, atol=1e-9)
+        vv.gate(
+            "D4",
+            "fixed variable pinned at cut value",
+            np.asarray(results["z"], dtype=float),
+            rule="allclose",
+            reference=np.full(np.shape(results["z"]), fixed_z),
+            threshold=1e-9,
+            scenario="3 inputs, x/y on a 4x4 grid, z held fixed at 0.3",
+        )
 
-    def test_grid_reshape_matches_positionally_for_asymmetric_case(self, run_dir):
+    def test_grid_reshape_matches_positionally_for_asymmetric_case(self, run_dir, vv):
         """D5: element-wise check of the grid reshape/transpose, using an asymmetric
         domain (different range per axis) and an asymmetric function (f(x,y) != f(y,x))
         so a row/column transpose bug can't hide behind a value coincidence.
@@ -487,14 +782,29 @@ class TestGridEvaluation:
         x_lin = np.linspace(x_train.min(), x_train.max(), N)
         y_lin = np.linspace(y_train.min(), y_train.max(), N)
         expected = np.array([[2 * x + 5 * y for x in x_lin] for y in y_lin])
-        np.testing.assert_allclose(results["z"], expected, atol=0.1)
+        vv.gate(
+            "D5",
+            "element-wise grid reshape",
+            np.asarray(results["z"], dtype=float),
+            rule="allclose",
+            reference=expected,
+            threshold=0.1,
+            scenario="asymmetric f=2x+5y on a 5x5 grid; positional orientation check",
+            data={
+                "x": np.array(results["x"]),
+                "y": np.array(results["y"]),
+                "z": np.array(results["z"]),
+                "expected": expected,
+                "title": "grid orientation check f=2x+5y (asymmetric)",
+            },
+        )
 
 
 @pytest.mark.analytical
 class TestCrossValidation:
     """Category E: Cross-Validation."""
 
-    def test_crossvalidation_rmse_near_zero_for_linear(self, run_dir):
+    def test_crossvalidation_rmse_near_zero_for_linear(self, run_dir, vv):
         """E1: A well-sampled linear function should cross-validate with RMSE ~ 0."""
         x_train = np.linspace(0, 1, 30)
         train_file = _write_processed(
@@ -508,9 +818,16 @@ class TestCrossValidation:
         assert "y" in metrics
         assert isinstance(metrics["y"], dict)
         rmse = float(metrics["y"]["root_mean_squared"])
-        assert rmse < 0.1
+        vv.gate(
+            "E1",
+            "built-in CV rmse",
+            rmse,
+            rule="lt",
+            threshold=0.1,
+            scenario="f(x)=2x+1, N=30; built-in Dakota 5-fold CV",
+        )
 
-    def test_crossvalidation_rmse_improves_with_more_data(self, run_dir):
+    def test_crossvalidation_rmse_improves_with_more_data(self, run_dir, vv):
         """E2: CV RMSE for f(x) = sin(x) should generally decrease as training size grows."""
         rmses = {}
         for n in (20, 50, 100):
@@ -526,9 +843,21 @@ class TestCrossValidation:
             )
             rmses[n] = float(metrics["y"]["root_mean_squared"])
 
-        assert rmses[100] < rmses[20]
+        vv.gate(
+            "E2",
+            "CV rmse N=100 < N=20",
+            rmses[100],
+            rule="lt",
+            threshold=rmses[20],
+            scenario="f(x)=sin(x), N in {20,50,100}; built-in CV RMSE shrinks with data",
+            data={
+                "n": [20, 50, 100],
+                "rmse": [rmses[20], rmses[50], rmses[100]],
+                "title": "built-in CV RMSE vs training size",
+            },
+        )
 
-    def test_manual_crossvalidation_prediction_interval_coverage(self, run_dir):
+    def test_manual_crossvalidation_prediction_interval_coverage(self, run_dir, vv):
         """E3: ~95% of held-out points should fall within y_hat +/- 1.96*std_hat.
 
         Uses the small-N regime typical of this test suite, so the observed coverage
@@ -550,9 +879,23 @@ class TestCrossValidation:
 
         within_interval = np.abs(obs - pred) <= 1.96 * std + 1e-9
         coverage = within_interval.mean()
-        assert coverage >= 0.7
+        vv.gate(
+            "E3",
+            "95% prediction-interval coverage",
+            float(coverage),
+            rule="ge",
+            threshold=0.7,
+            scenario="f(x)=x^2, N=40; manual 5-fold CV held-out points within "
+            "y_hat +/- 1.96*std_hat",
+            data={
+                "observed_samples": obs,
+                "predicted": pred,
+                "std": std,
+                "coverage": float(coverage),
+            },
+        )
 
-    def test_manual_vs_builtin_crossvalidation_agree(self, run_dir):
+    def test_manual_vs_builtin_crossvalidation_agree(self, run_dir, vv):
         """E4: manual (per-fold) and built-in Dakota CV RMSE should roughly agree."""
         x_train = np.linspace(0, 1, 30)
         train_file = _write_processed(
@@ -573,8 +916,29 @@ class TestCrossValidation:
         manual_rmse = _rmse(manual_cv["y"], manual_cv["y_hat"])
 
         # both should be small in absolute terms for this easy, well-sampled function
-        assert builtin_rmse < 0.1
-        assert manual_rmse < 0.1
+        scenario = "f(x)=2x+1, N=30; both CV pathways small in absolute terms"
+        vv.gate(
+            "E4",
+            "built-in CV rmse",
+            builtin_rmse,
+            rule="lt",
+            threshold=0.1,
+            scenario=scenario,
+            data={
+                "labels": ["built-in (Dakota)", "manual (K-fold)"],
+                "values": [builtin_rmse, manual_rmse],
+                "threshold": 0.1,
+                "title": "CV pathway absolute agreement, f=2x+1",
+            },
+        )
+        vv.gate(
+            "E4",
+            "manual CV rmse",
+            manual_rmse,
+            rule="lt",
+            threshold=0.1,
+            scenario=scenario,
+        )
 
 
 @pytest.mark.analytical
@@ -582,7 +946,7 @@ class TestUqPropagation:
     """Category F: UQ Propagation via the real `/manual_uq_propagation_with_uncertainty`
     pathway (`_manual_uq_propagate`, see module docstring for why not `propagate_uq`)."""
 
-    def test_linear_normal_uq_propagation_matches_analytical(self, run_dir):
+    def test_linear_normal_uq_propagation_matches_analytical(self, run_dir, vv):
         """F1: f(x) = 2x+1, x ~ N(0,1) => y ~ N(1, 4): output mean ~ 1, std ~ 2."""
         x_train = np.linspace(-4, 4, 40)
         train_file = _write_processed(
@@ -598,10 +962,37 @@ class TestUqPropagation:
             distributions={"x": {"distribution": "normal", "mean": 0.0, "std": 1.0}},
             num_samples=500,
         )
-        assert np.isclose(samples.mean(), 1.0, atol=0.3)
-        assert np.isclose(samples.std(), 2.0, atol=0.3)
+        scenario = "f(x)=2x+1 surrogate; x~N(0,1) => y~N(1,4); 500 samples, seed=42"
+        ax = np.linspace(float(samples.min()), float(samples.max()), 200)
+        vv.gate(
+            "F1",
+            "propagated mean",
+            float(samples.mean()),
+            rule="close",
+            reference=1.0,
+            threshold=0.3,
+            scenario=scenario,
+            seed=42,
+            data={
+                **_hist(samples),
+                "analytic_x": ax,
+                "analytic_pdf": norm.pdf(ax, loc=1.0, scale=2.0),
+                "analytic_label": "analytical y ~ N(1, 4)",
+                "title": "linear UQ, normal input: f=2x+1, x~N(0,1)",
+            },
+        )
+        vv.gate(
+            "F1",
+            "propagated std",
+            float(samples.std()),
+            rule="close",
+            reference=2.0,
+            threshold=0.3,
+            scenario=scenario,
+            seed=42,
+        )
 
-    def test_linear_uniform_uq_propagation_matches_analytical(self, run_dir):
+    def test_linear_uniform_uq_propagation_matches_analytical(self, run_dir, vv):
         """F2: f(x) = 2x+1, x ~ U(-3,3) => y ~ U(-5,7): mean ~ 1, std ~ sqrt(12).
 
         Previously excluded (uniform inputs were assumed unsupported) - closed now that
@@ -621,10 +1012,37 @@ class TestUqPropagation:
             distributions={"x": {"distribution": "uniform", "min": -3.0, "max": 3.0}},
             num_samples=500,
         )
-        assert np.isclose(samples.mean(), 1.0, atol=0.3)
-        assert np.isclose(samples.std(), np.sqrt(12), atol=0.4)
+        scenario = "f(x)=2x+1 surrogate; x~U(-3,3) => y~U(-5,7); 500 samples, seed=42"
+        ax = np.linspace(float(samples.min()), float(samples.max()), 200)
+        vv.gate(
+            "F2",
+            "propagated mean",
+            float(samples.mean()),
+            rule="close",
+            reference=1.0,
+            threshold=0.3,
+            scenario=scenario,
+            seed=42,
+            data={
+                **_hist(samples),
+                "analytic_x": ax,
+                "analytic_pdf": uniform.pdf(ax, loc=-5.0, scale=12.0),
+                "analytic_label": "analytical y ~ U(-5, 7)",
+                "title": "linear UQ, uniform input: f=2x+1, x~U(-3,3)",
+            },
+        )
+        vv.gate(
+            "F2",
+            "propagated std",
+            float(samples.std()),
+            rule="close",
+            reference=np.sqrt(12),
+            threshold=0.4,
+            scenario=scenario,
+            seed=42,
+        )
 
-    def test_quadratic_uq_propagation_matches_chi_square(self, run_dir):
+    def test_quadratic_uq_propagation_matches_chi_square(self, run_dir, vv):
         """F3: f(x) = x^2, x ~ N(0,1) => y ~ chi-square(1): mean ~ 1, var ~ 2."""
         x_train = np.linspace(-4, 4, 60)
         train_file = _write_processed(
@@ -640,10 +1058,39 @@ class TestUqPropagation:
             distributions={"x": {"distribution": "normal", "mean": 0.0, "std": 1.0}},
             num_samples=3000,
         )
-        assert np.isclose(samples.mean(), 1.0, atol=0.25)
-        assert np.isclose(samples.var(), 2.0, atol=0.6)
+        scenario = (
+            "f(x)=x^2 surrogate; x~N(0,1) => y~chi-square(1); 3000 samples, seed=42"
+        )
+        ax = np.linspace(0.0, float(samples.max()), 200)
+        vv.gate(
+            "F3",
+            "propagated mean",
+            float(samples.mean()),
+            rule="close",
+            reference=1.0,
+            threshold=0.25,
+            scenario=scenario,
+            seed=42,
+            data={
+                **_hist(samples),
+                "analytic_x": ax,
+                "analytic_pdf": chi2.pdf(ax, df=1),
+                "analytic_label": "analytical y ~ chi-square(1)",
+                "title": "quadratic UQ, normal input: f=x^2, x~N(0,1)",
+            },
+        )
+        vv.gate(
+            "F3",
+            "propagated variance",
+            float(samples.var()),
+            rule="close",
+            reference=2.0,
+            threshold=0.6,
+            scenario=scenario,
+            seed=42,
+        )
 
-    def test_multi_input_uq_propagation_matches_analytical(self, run_dir):
+    def test_multi_input_uq_propagation_matches_analytical(self, run_dir, vv):
         """F5: f(x,y) = x+y, x,y ~ N(0,1) iid => y ~ N(0, sqrt(2))."""
         rng = np.linspace(-4, 4, 15)
         xx, yy = np.meshgrid(rng, rng)
@@ -664,10 +1111,39 @@ class TestUqPropagation:
             },
             num_samples=800,
         )
-        assert np.isclose(samples.mean(), 0.0, atol=0.2)
-        assert np.isclose(samples.std(), np.sqrt(2), atol=0.3)
+        scenario = (
+            "f(x,y)=x+y surrogate; x,y~N(0,1) iid => z~N(0,2); 800 samples, seed=42"
+        )
+        ax = np.linspace(float(samples.min()), float(samples.max()), 200)
+        vv.gate(
+            "F5",
+            "propagated mean",
+            float(samples.mean()),
+            rule="close",
+            reference=0.0,
+            threshold=0.2,
+            scenario=scenario,
+            seed=42,
+            data={
+                **_hist(samples),
+                "analytic_x": ax,
+                "analytic_pdf": norm.pdf(ax, loc=0.0, scale=np.sqrt(2)),
+                "analytic_label": "analytical z ~ N(0, 2)",
+                "title": "multi-input UQ: f=x+y, x,y~N(0,1)",
+            },
+        )
+        vv.gate(
+            "F5",
+            "propagated std",
+            float(samples.std()),
+            rule="close",
+            reference=np.sqrt(2),
+            threshold=0.3,
+            scenario=scenario,
+            seed=42,
+        )
 
-    def test_undersampled_oscillation_uncertainty_is_underestimated(self, run_dir):
+    def test_undersampled_oscillation_uncertainty_is_underestimated(self, run_dir, vv):
         """F6: documents a real, verified miscalibration rather than assuming the
         intuitive-but-false opposite.
 
@@ -704,14 +1180,34 @@ class TestUqPropagation:
         pred, std = np.array(result["y_hat"]), np.array(result["y_std_hat"])
         expected = np.sin(x_eval)
 
-        assert (
-            _rmse(expected, pred) > 0.2
-        )  # the fit is genuinely bad under this undersampling
-        assert (
-            std.max() < 0.01
-        )  # yet the surrogate reports almost no uncertainty about it
+        scenario = "f=sin(x), N=5 over [-4,4] (undersampled); large error, tiny std_hat"
+        vv.gate(
+            "F6",
+            "rmse vs analytical (expected large)",
+            _rmse(expected, pred),
+            rule="gt",
+            threshold=0.2,
+            # the fit is genuinely bad under this undersampling
+            scenario=scenario,
+            data={
+                "x": x_eval,
+                "reference": expected,
+                "predicted": pred,
+                "std": std,
+                "title": "undersampled sine: large error, deceptively tight band",
+            },
+        )
+        vv.gate(
+            "F6",
+            "max reported predictive std",
+            float(std.max()),
+            rule="lt",
+            threshold=0.01,
+            # yet the surrogate reports almost no uncertainty about it
+            scenario=scenario,
+        )
 
-    def test_mixed_distributions_uq_propagation_matches_analytical(self, run_dir):
+    def test_mixed_distributions_uq_propagation_matches_analytical(self, run_dir, vv):
         """F7: f(x,y) = x+y, x ~ N(0,1), y ~ U(-1,1), independent =>
         Var(z) = Var(x) + Var(y) = 1 + 1/3 = 4/3, mean ~ 0, std ~ sqrt(4/3).
 
@@ -740,5 +1236,37 @@ class TestUqPropagation:
             },
             num_samples=800,
         )
-        assert np.isclose(samples.mean(), 0.0, atol=0.25)
-        assert np.isclose(samples.std(), np.sqrt(4 / 3), atol=0.3)
+        scenario = (
+            "f(x,y)=x+y surrogate; x~N(0,1), y~U(-1,1) => z mean 0, var 4/3; "
+            "800 samples, seed=42"
+        )
+        ax = np.linspace(float(samples.min()), float(samples.max()), 200)
+        # z = x + y density: integral of phi(t) * 1/2 on [z-1, z+1]
+        analytic_pdf = (norm.cdf(ax + 1.0) - norm.cdf(ax - 1.0)) / 2.0
+        vv.gate(
+            "F7",
+            "propagated mean",
+            float(samples.mean()),
+            rule="close",
+            reference=0.0,
+            threshold=0.25,
+            scenario=scenario,
+            seed=42,
+            data={
+                **_hist(samples),
+                "analytic_x": ax,
+                "analytic_pdf": analytic_pdf,
+                "analytic_label": "analytical density of N(0,1)+U(-1,1)",
+                "title": "mixed-distribution UQ: f=x+y, x~N(0,1), y~U(-1,1)",
+            },
+        )
+        vv.gate(
+            "F7",
+            "propagated std",
+            float(samples.std()),
+            rule="close",
+            reference=np.sqrt(4 / 3),
+            threshold=0.3,
+            scenario=scenario,
+            seed=42,
+        )

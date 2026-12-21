@@ -18,6 +18,9 @@ coverage.xml
 # Dakota run outputs
 runs/
 
+# V&V results bundle (make vv-export output; CI publishes it as an artifact)
+vv-bundle/
+
 # Engine fork: nested git repo, versioned separately
 itis-dakota/
 
