@@ -1,5 +1,17 @@
 # Sampling
 
+A [[surrogate model]] maps the relationship between parameters and quantities of interest (QoIs) of a model. High-fidelity [[samples]] must be provided for the surrogate to understand this relationship. For high-quality results, several aspects must be considered:
+- **Domain**: ...
+- **Parameterization**: ...
+- **Dimensionality**: ...
+- **Complexity**: ... (how many samples)
+- **Continuity**: ... (TODO does dakota support discrete variables - if so say not supported (only as continuous approximation); if no say it is a general methodological limitation)
+
+
+
+
+
+
 `itis_sumo.sampling.lhs` and parts of `itis_sumo.data.funs_data_processing`
 generate the input points a surrogate is trained or evaluated on.
 

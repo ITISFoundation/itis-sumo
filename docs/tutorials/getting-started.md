@@ -1,22 +1,36 @@
 # Getting started
 
-Install itis-sumo, then build, cross-validate, and interrogate one surrogate
-end to end. Every step below is real, runnable code — the same pipeline
-[`examples/headless_smoke.py`](https://github.com/ITISFoundation/itis-sumo/blob/main/examples/headless_smoke.py)
-runs as a CI smoke test.
+## Install
 
-## 1. Install
+You can install *itis-sumo* via standard Python package distribution (OS-agnostic):
+
 
 ```sh
-uv sync                          # Python 3.12-3.14; resolves itis-dakota==6.24.13
-uv run itis-sumo validate        # engine probe (expect: Version 6.24.13)
+# uv is the recommended tool to manage your python installation and packages
+uv add itis-sumo
+# or alternatively
+python3 -m pip install itis-sumo
 ```
 
-!!! warning "Engine gate"
-    If `validate` fails, the Dakota engine wheel didn't resolve — an install
-    problem, not an itis-sumo problem. Nothing below works until it passes.
 
-## 2. Some training data
+## Validate your installation
+```sh
+uv run itis-sumo validate
+# or
+python3 -m itis-sumo validate ## TODO check this works!!
+```
+
+## Sample data from a model
+Samples from the original model must be provided for the surrogate to fit the relationship between parameters and QoIs. [Sim4Life]'s [Modeling Intelligence] allows the seamless generation of such samples; alternatively, you might create or upload your own samples. 
+
+
+
+```python
+## TODO define a workable example w an analytic EM potential (square decay) w sphere radius, media conductivity and measuring distance (?) as parameters. Then tell story about a nerve in that environment, taking the AF (d2V/dz) and surface charge density (?)
+```
+
+
+## Train your first surrogate model
 
 itis-sumo trains on whatever `x -> y` observations you already have — from a
 simulator, an experiment, a spreadsheet. Here we fake 30 noisy observations

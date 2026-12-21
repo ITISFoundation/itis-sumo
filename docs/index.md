@@ -3,29 +3,24 @@ hide:
   - navigation
   - toc
 ---
+# Surrogate modeling at your fingertips
 
-# itis-sumo
-
-## Headless surrogate-modeling core for design-space exploration
-
-Running complex simulations across design spaces is slow and expensive.
-itis-sumo lets you train a fast surrogate model that captures the
-simulation's behavior — so you can sweep parameters, optimize designs, and
-quantify sensitivity with honest uncertainty bars.
 
 [Quick Start :material-rocket-launch:](tutorials/getting-started.md){ .md-button .md-button--primary }
 [Workflows :material-sitemap:](how-to/cross-validate.md){ .md-button }
 
----
+> From models to insight, design and confidence. 
 
-![A trained surrogate (blue) with 95% prediction-interval uncertainty bands
-tracking the true response (black).](assets/examples/gp_fit_uncertainty.png)
+High-fidelity in-silico simulations can provide deep understanding on complex systems. Nonetheless, clarifying the role of design decisions and uncertain parameters in the results, and their interplay, is often computationally unfeasible, while crucially needed for design optimization and establishing model confidence.
 
-**Scope:** itis-sumo is a headless computational core with no Flask, oSPARC,
-or web-UI dependency. For the web UI, see the separate `mmux_documentation`
-site.
+*itis-sumo* provides the ability to build, validate and use fast **su**rrogate **mo**dels via Python scripting environment --- moving from high-fidelity models to design decisions, sensitivity quantification, and optimized results in minutes.
 
----
+*itis-sumo* underpins the *Modeling Intelligence* suite of *Sim4Life*, providing transparent workflows, full reproducibility, thorough validation, and wide customization options for advanced users. We provide battle-tested application workflows and reports, while stating clearly the assumptions and limitations so you can fulfill your own needs confidently.
+
+> Need support? Have questions? Please reach out at support@sim4life.io. 
+
+> Found a problem? Have an idea? *itis-sumo* is open-source - please create an issue, or customize the capabilities in your own fork - community contributions are very welcome. 
+
 
 ## What you can do
 
@@ -55,8 +50,3 @@ site.
   figures.
 
 </div>
-
----
-
-**Verification & Validation:** the full pipeline is verified against known
-analytical solutions — available on request: [current report](verification-validation.md).
