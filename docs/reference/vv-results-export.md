@@ -143,8 +143,7 @@ exact float repr round-trips.
 ```python
 def test_thing(self, vv):
     # was: assert rmse <= 0.05
-    vv.gate("X1", "RMSE", rmse, rule="le", threshold=0.05,
-            scenario="...", unit="mmHg", seed=42)
+    vv.gate("X1", "RMSE", rmse, rule="le", threshold=0.05, scenario="...", unit="mmHg", seed=42)
 ```
 
 Rule/tolerance must equal the assert it replaces (invariant V51vd). A new
