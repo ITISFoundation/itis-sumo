@@ -20,3 +20,6 @@ runs/
 
 # Engine fork: nested git repo, versioned separately
 itis-dakota/
+
+# V&V results bundle output (make vv-export)
+vv-bundle/
