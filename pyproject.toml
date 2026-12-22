@@ -28,6 +28,11 @@ dependencies = [
 [project.scripts]
 itis-sumo = "itis_sumo.cli:main"
 
+# V&V results-export pytest plugin (--vv-export); inert unless the flag is
+# passed. Contract: docs/reference/vv-results-export.md.
+[project.entry-points.pytest11]
+itis-sumo-vvexport = "itis_sumo.vvexport.plugin"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/itis_sumo"]
 
@@ -44,6 +49,9 @@ dev = [
 docs = [
     "mkdocs>=1.6,<2.0",
     "mkdocs-material>=9.5",
+    # figures for the V&V results bundle (--vv-export); the data half of the
+    # bundle is written without it (docs/reference/vv-results-export.md)
+    "matplotlib>=3.8,<4.0",
 ]
 
 [tool.pytest.ini_options]

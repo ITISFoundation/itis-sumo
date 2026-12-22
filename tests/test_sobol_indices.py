@@ -112,6 +112,31 @@ class TestSobolSampling:
         assert varying_vars == ["x1"]
 
 
+def _pair_labels(d: int) -> list[str]:
+    ii, jj = np.triu_indices(d, 1)
+    return [f"x{a + 1}x{b + 1}" for a, b in zip(ii, jj, strict=True)]
+
+
+def _close_gate(vv, case, metric, observed, expected, tol, *, seed, scenario="", data=None):
+    """1:1 replacement for ``assert observed == pytest.approx(expected, abs=tol)``.
+
+    Records the gate into the ``--vv-export`` bundle AND asserts it in the same
+    call, so the bundle can never report a looser gate than the test enforces.
+    """
+    vv.gate(
+        case,
+        metric,
+        float(observed),
+        rule="close",
+        reference=float(expected),
+        threshold=float(tol),
+        scenario=scenario,
+        unit="-",
+        seed=seed,
+        data=data,
+    )
+
+
 class TestSobolArbitraryDPairEstimator:
     """Acceptance gates for the exact arbitrary-d pair estimator (T31rb port).
 
@@ -119,29 +144,109 @@ class TestSobolArbitraryDPairEstimator:
     hand-tuned absolute floors. The Ishigami test keeps the
     `test_sobol_indices_ishigami_analytical` name (historic §R1 acceptance gate)
     but now drives the PRODUCTION algebra helpers (no inlined duplicate math).
+
+    V&V export (MMVV-75): every threshold assert here is a ``vv.gate``
+    record-and-assert with the identical rule/tolerance; the recorded series
+    (observed pairs, bootstrap half-widths, analytical values) are what the
+    bundle's figures are drawn from.
     """
 
-    def test_sobol_indices_ishigami_analytical(self):
+    def test_sobol_indices_ishigami_analytical(self, vv):
         """§R1 acceptance gate (production algebra): Ishigami indices match analytical."""
-        alg, _ = _run_algebra_on_analytic(_ishigami, d=3, n=2**14, seed=42)
+        alg, boot = _run_algebra_on_analytic(_ishigami, d=3, n=2**14, seed=42)
+        scen = "Ishigami f, uniform[-pi,pi]^3, n=16384, seed=42"
 
         # first-order: S1≈0.314, S2≈0.442, S3≈0; total: 0.558/0.442/0.244
-        for i, expect in enumerate([0.314, 0.442, 0.0]):
-            assert alg["first"][i] == pytest.approx(expect, abs=0.05)
-        for i, expect in enumerate([0.558, 0.442, 0.244]):
-            assert alg["total"][i] == pytest.approx(expect, abs=0.05)
+        first_expected = [0.314, 0.442, 0.0]
+        total_expected = [0.558, 0.442, 0.244]
+        for i, expect in enumerate(first_expected):
+            _close_gate(
+                vv,
+                "ISH",
+                f"S1 x{i + 1}",
+                alg["first"][i],
+                expect,
+                0.05,
+                seed=42,
+                scenario=scen,
+            )
+        for i, expect in enumerate(total_expected):
+            _close_gate(
+                vv,
+                "ISH",
+                f"ST x{i + 1}",
+                alg["total"][i],
+                expect,
+                0.05,
+                seed=42,
+                scenario=scen,
+            )
 
         # second-order: S_12≈0, S_13≈0.244, S_23≈0
-        assert alg["second"][0, 1] == pytest.approx(0.0, abs=0.05)
-        assert alg["second"][0, 2] == pytest.approx(0.244, abs=0.05)
-        assert alg["second"][1, 2] == pytest.approx(0.0, abs=0.05)
+        second_idx = [(0, 1), (0, 2), (1, 2)]
+        second_expected = [0.0, 0.244, 0.0]
+        for (i, j), expect in zip(second_idx, second_expected, strict=True):
+            _close_gate(
+                vv,
+                "ISH",
+                f"S2 x{i + 1}x{j + 1}",
+                alg["second"][i, j],
+                expect,
+                0.05,
+                seed=42,
+                scenario=scen,
+            )
 
         # masses over unique ANOVA terms, identity exact per replicate
-        assert alg["m1"] == pytest.approx(0.756, abs=0.05)
-        assert alg["m2"] == pytest.approx(0.244, abs=0.05)
-        assert alg["m1"] + alg["m2"] + alg["r"] == pytest.approx(1.0, abs=1e-12)
+        _close_gate(
+            vv,
+            "ISH",
+            "M1 first-order mass",
+            alg["m1"],
+            0.756,
+            0.05,
+            seed=42,
+            scenario=scen,
+        )
+        _close_gate(
+            vv,
+            "ISH",
+            "M2 second-order mass",
+            alg["m2"],
+            0.244,
+            0.05,
+            seed=42,
+            scenario=scen,
+        )
+        vv.gate(
+            "ISH",
+            "M1+M2+R closure",
+            abs(alg["m1"] + alg["m2"] + alg["r"] - 1.0),
+            rule="le",
+            threshold=1e-12,
+            scenario=scen,
+            unit="-",
+            seed=42,
+            data={
+                "first": alg["first"],
+                "total": alg["total"],
+                "ci_half": np.column_stack(
+                    [
+                        (boot["first"][:, 1] - boot["first"][:, 0]) / 2.0,
+                        (boot["total"][:, 1] - boot["total"][:, 0]) / 2.0,
+                    ]
+                ),
+                "first_ref": first_expected,
+                "total_ref": total_expected,
+                "second": [float(alg["second"][i, j]) for i, j in second_idx],
+                "second_ref": second_expected,
+                "pair_labels": ["x1x2", "x1x3", "x2x3"],
+                "m1": float(alg["m1"]),
+                "m2": float(alg["m2"]),
+            },
+        )
 
-    def test_sobol_second_order_additive_d8(self):
+    def test_sobol_second_order_additive_d8(self, vv):
         """Additive d=8 benchmark: every pair ≈ 0 within 3·bootstrap-CI."""
 
         def f(x):
@@ -157,23 +262,59 @@ class TestSobolArbitraryDPairEstimator:
             )
 
         alg, boot = _run_algebra_on_analytic(f, d=8, seed=7)
+        scen = "additive d=8 f, n=4096, seed=7"
         ii, jj = np.triu_indices(8, k=1)
         s_ij = alg["second"][ii, jj]
         # no real interactions -> every pair estimate sits inside 3x its own
         # shared-bootstrap CI half-width (observed ~1e-4 at n=4096)
         half_pair = (boot["second"][:, 1] - boot["second"][:, 0]) / 2.0
-        assert np.all(np.abs(s_ij) <= 3 * half_pair + 1e-9)
+        vv.gate(
+            "SOB-ADD8",
+            "all 28 pairs within 3·CI of 0",
+            np.abs(s_ij),
+            rule="le_all",
+            threshold=3 * half_pair + 1e-9,
+            scenario=scen,
+            unit="-",
+            seed=7,
+            data={
+                "title": "additive d=8 (analytical S_ij = 0)",
+                "observed": s_ij,
+                "ci_half": half_pair,
+                "reference": np.zeros_like(s_ij),
+                "labels": _pair_labels(8),
+            },
+        )
         half_m2 = float(boot["m2"][1] - boot["m2"][0]) / 2.0
-        assert abs(alg["m2"]) <= 3 * half_m2 + 1e-9
-        assert alg["m1"] + alg["m2"] + alg["r"] == pytest.approx(1.0, abs=1e-12)
+        vv.gate(
+            "SOB-ADD8",
+            "M2 second-order mass",
+            abs(alg["m2"]),
+            rule="le",
+            threshold=3 * half_m2 + 1e-9,
+            scenario=scen,
+            unit="-",
+            seed=7,
+        )
+        vv.gate(
+            "SOB-ADD8",
+            "M1+M2+R closure",
+            abs(alg["m1"] + alg["m2"] + alg["r"] - 1.0),
+            rule="le",
+            threshold=1e-12,
+            scenario=scen,
+            unit="-",
+            seed=7,
+        )
 
-    def test_sobol_second_order_pair_interaction_d5(self):
+    def test_sobol_second_order_pair_interaction_d5(self, vv):
         """Pair-interaction d=5: S_12 recovers the analytic value exactly."""
 
         def f(x):
             return 2 * x[:, 0] * x[:, 1] + np.sin(x[:, 2]) + np.abs(x[:, 3]) + np.tanh(x[:, 4])
 
         alg, boot = _run_algebra_on_analytic(f, d=5, seed=11)
+        scen = "pair-interaction d=5 f, n=4096, seed=11"
         # analytic: V_12/V with uniform[-pi,pi]: E[x^2]=pi^2/3
         v12 = 4 * (np.pi**2 / 3) ** 2
         others = [
@@ -186,11 +327,36 @@ class TestSobolArbitraryDPairEstimator:
         half_pair = (boot["second"][:, 1] - boot["second"][:, 0]) / 2.0
         ii, jj = np.triu_indices(5, k=1)
         s_all = alg["second"][ii, jj]
-        assert s_all[0] == pytest.approx(s12_true, abs=max(0.01, 3 * float(half_pair[0])))
+        _close_gate(
+            vv,
+            "SOB-PAIR5",
+            "S12 x1x2",
+            s_all[0],
+            s12_true,
+            max(0.01, 3 * float(half_pair[0])),
+            seed=11,
+            scenario=scen,
+            data={
+                "title": "pair-interaction d=5",
+                "observed": s_all,
+                "ci_half": half_pair,
+                "reference": [s12_true] + [0.0] * (len(s_all) - 1),
+                "labels": _pair_labels(5),
+            },
+        )
         # all remaining pairs are truly zero -> within their own 3 CIs
-        assert np.all(np.abs(s_all[1:]) <= 3 * half_pair[1:] + 1e-9)
+        vv.gate(
+            "SOB-PAIR5",
+            "remaining 9 pairs within 3·CI of 0",
+            np.abs(s_all[1:]),
+            rule="le_all",
+            threshold=3 * half_pair[1:] + 1e-9,
+            scenario=scen,
+            unit="-",
+            seed=11,
+        )
 
-    def test_sobol_second_order_pair_quadratic_d10(self):
+    def test_sobol_second_order_pair_quadratic_d10(self, vv):
         """>=10-dim analytic benchmark: one known pair in d=10."""
         rng = np.random.default_rng(3)
         a = rng.uniform(0.5, 2.0, 10)
@@ -200,23 +366,67 @@ class TestSobolArbitraryDPairEstimator:
             return a @ x.T + c0 * x[:, 0] * x[:, 1]
 
         alg, boot = _run_algebra_on_analytic(f, d=10, seed=5)
+        scen = "pair-quadratic d=10 f, n=4096, seed=5"
         v12 = c0**2 * (np.pi**2 / 3) ** 2
         vtot = float(np.sum(a**2) * (np.pi**2 / 3)) + v12
         s01_true = v12 / vtot
         half = float(boot["m2"][1] - boot["m2"][0]) / 2.0
-        assert alg["second"][0, 1] == pytest.approx(s01_true, abs=max(0.01, 3 * half))
-        # d=10 is inside the 4-25 target window: M2 captures the true mass
-        assert alg["m2"] == pytest.approx(s01_true, abs=max(0.01, 3 * half))
-        # the 44 zero pairs must each stay within 3x their OWN bootstrap CI -
-        # pairs touching a strong main effect carry visibly larger joint-index
-        # noise, which a flat absolute tolerance would misjudge as bias
         half_pair = (boot["second"][:, 1] - boot["second"][:, 0]) / 2.0
         ii, jj = np.triu_indices(10, k=1)
         s_all = alg["second"][ii, jj]
-        assert np.all(np.abs(s_all[1:]) <= 3 * half_pair[1:] + 1e-9)
-        assert np.sum(s_all) == pytest.approx(s01_true, abs=max(0.01, 3 * half))
+        _close_gate(
+            vv,
+            "SOB-PAIRQ10",
+            "S12 x1x2",
+            alg["second"][0, 1],
+            s01_true,
+            max(0.01, 3 * half),
+            seed=5,
+            scenario=scen,
+            data={
+                "title": "pair-quadratic d=10",
+                "observed": s_all,
+                "ci_half": half_pair,
+                "reference": [s01_true] + [0.0] * (len(s_all) - 1),
+                "labels": _pair_labels(10),
+            },
+        )
+        # d=10 is inside the 4-25 target window: M2 captures the true mass
+        _close_gate(
+            vv,
+            "SOB-PAIRQ10",
+            "M2 second-order mass",
+            alg["m2"],
+            s01_true,
+            max(0.01, 3 * half),
+            seed=5,
+            scenario=scen,
+        )
+        # the 44 zero pairs must each stay within 3x their OWN bootstrap CI -
+        # pairs touching a strong main effect carry visibly larger joint-index
+        # noise, which a flat absolute tolerance would misjudge as bias
+        vv.gate(
+            "SOB-PAIRQ10",
+            "remaining 44 pairs within 3·CI of 0",
+            np.abs(s_all[1:]),
+            rule="le_all",
+            threshold=3 * half_pair[1:] + 1e-9,
+            scenario=scen,
+            unit="-",
+            seed=5,
+        )
+        _close_gate(
+            vv,
+            "SOB-PAIRQ10",
+            "pair-mass sum",
+            np.sum(s_all),
+            s01_true,
+            max(0.01, 3 * half),
+            seed=5,
+            scenario=scen,
+        )
 
-    def test_sobol_second_order_not_degenerate_vs_b26nc(self):
+    def test_sobol_second_order_not_degenerate_vs_b26nc(self, vv):
         """B26nc regression: the retired identity leaks mass as a NEGATIVE pair.
 
         For f = Ishigami(x1,x2,x3) + additive(x4,x5) the old
@@ -231,20 +441,55 @@ class TestSobolArbitraryDPairEstimator:
             return base + rest
 
         alg, boot = _run_algebra_on_analytic(f, d=5, seed=13)
+        scen = "Ishigami + additive d=5 f, n=4096, seed=13"
         # true interaction: only S_13 ≈ 0.244 (diluted by the additive rest)
-        assert alg["second"][0, 2] > 0.1
+        vv.gate(
+            "SOB-B26NC",
+            "S13 x1x3 positive",
+            float(alg["second"][0, 2]),
+            rule="gt",
+            threshold=0.1,
+            scenario=scen,
+            unit="-",
+            seed=13,
+        )
         half45 = float(boot["second"][9, 1] - boot["second"][9, 0]) / 2.0  # pair (3,4)
-        assert abs(alg["second"][3, 4]) <= max(0.01, 3 * half45), (
-            "non-interacting pair must not carry negative mass"
+        vv.gate(
+            "SOB-B26NC",
+            "S45 x4x5 within noise",
+            abs(alg["second"][3, 4]),
+            rule="le",
+            threshold=max(0.01, 3 * half45),
+            scenario=scen + " (non-interacting pair must not carry negative mass)",
+            unit="-",
+            seed=13,
         )
         # what the OLD identity would have produced, from the same first/total:
         u = alg["total"] - alg["first"]
         old_s45 = (u[3] + u[4] - (u[0] + u[1] + u[2])) / 2.0
-        assert old_s45 < -0.1, "regression guard: old identity is provably degenerate here"
+        vv.gate(
+            "SOB-B26NC",
+            "old identity provably degenerate",
+            float(old_s45),
+            rule="lt",
+            threshold=-0.1,
+            scenario=scen + " (regression guard: old identity leaks negative mass)",
+            unit="-",
+            seed=13,
+        )
         # new estimator's total pair mass stays physically sane
-        assert abs(alg["m2"] - alg["second"][0, 2]) <= 0.05
+        _close_gate(
+            vv,
+            "SOB-B26NC",
+            "M2 ≈ S13",
+            alg["m2"],
+            float(alg["second"][0, 2]),
+            0.05,
+            seed=13,
+            scenario=scen,
+        )
 
-    def test_order_mass_identity_any_d(self):
+    def test_order_mass_identity_any_d(self, vv):
         """M1+M2+R=1 exactly (closure), for any d including d=2."""
         for d, seed in [(2, 1), (4, 2), (8, 3)]:
 
@@ -255,7 +500,16 @@ class TestSobolArbitraryDPairEstimator:
                 return main
 
             alg, _ = _run_algebra_on_analytic(f, d=d, n=2**10, seed=seed)
-            assert alg["m1"] + alg["m2"] + alg["r"] == pytest.approx(1.0, abs=1e-12)
+            vv.gate(
+                "SOB-MASS",
+                f"M1+M2+R closure d={d}",
+                abs(alg["m1"] + alg["m2"] + alg["r"] - 1.0),
+                rule="le",
+                threshold=1e-12,
+                scenario=f"additive-ish d={d} f, n=1024, seed={seed}",
+                unit="-",
+                seed=seed,
+            )
 
 
 class TestSobolEstimatorInvariants:
