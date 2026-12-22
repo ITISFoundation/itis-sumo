@@ -37,6 +37,7 @@ V11lz: E1 import ! conf block identical to export block bar export↔import swap
 V12xc: E1 keying ! server `sumo_model_id` uuid; ⊥ user-supplied path keys
 V13vb: E1 models dir ! single env-overridable source (⊥ dual-strategy split)
 V14nm: ⊥ standalone surfpack dep; future standalone-eval → bump itis-dakota (`dakota.surrogates`)
+V15vv: V&V gates ! record-and-assert in ONE call (`vv.gate` rule/tolerance == the replaced assert 1:1); `--vv-export` bundle serializes + draws recorded values only (⊥ second evaluation path in exporter/renderer) — see docs/reference/vv-results-export.md
 
 ## §R
 R1: `export_model`/`import_model` child keywords; formats `text_archive`(.sps)/`binary_archive`(.bsps)/`algebraic_file`(.alg); naming `{prefix}.{resp}.{ext}`
@@ -63,6 +64,7 @@ T13uv|✓|E1: capture verbatim conf block for sidecar|V10
 T14qa|✓|E1: empirical export→import round-trip test; resolve R2 `?` (training VALUES)|R2,V11
 T15mn|✓|E1: wire host-app endpoints to pkg export/import (post-v1)|§I,R1-R4
 T16mo|.|stepwise engine modernization: rung 1 `1.5.9→1.5.11` (packaging-only: drop py3.8, add cp313; same 6.20 engine — behavior-identical; re-run smoke); rung 2 `1.5.11→6.24.x` co-shipped w/ JSON input seam (R5 regression fixed upstream first, re-align py 3.13, re-run full smoke)|R4,R5
+T17vv|✓|V&V results export (MMVV-75): pytest11 plugin `--vv-export` (record-and-assert `vv.gate`), deterministic figures, provenance, `make vv-export` + CI `vv-export` artifact; gates in test_sobol_indices.py ported 1:1|V15vv
 
 ## §B
 id|date|cause|fix

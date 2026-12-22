@@ -90,7 +90,9 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
 
       - name: Install dependencies
-        run: uv sync --all-extras --dev
+        # docs group: the repo-wide `ty check` below resolves the lazy
+        # matplotlib imports in vvexport/render.py (ty needs the types).
+        run: uv sync --all-extras --dev --group docs
 
       - name: Run prek
         shell: bash
@@ -217,3 +219,41 @@ jobs:
 
       - name: Run tests
         run: uv run --python "${{ matrix.python-version }}" pytest
+
+  # V&V results bundle (MMVV-75): run the gate-carrying tests by path (never
+  # by marker — see docs/reference/vv-results-export.md) and publish the bundle
+  # the Veritas report consumes. The run itself stays a gate: vv.gate() asserts
+  # while it records, so a violated threshold fails this job.
+  vv-export:
+    runs-on: ubuntu-latest
+    needs:
+      - detect_changes
+      - prek
+    if: needs.detect_changes.outputs.py == 'true' || needs.detect_changes.outputs.ci == 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      # docs group = matplotlib, needed for the bundle figures; the data half
+      # of the bundle is written without it.
+      - name: Resolve dependencies
+        run: uv sync --group docs --dev --python 3.13
+
+      - name: Export run (gates assert while recording)
+        run: uv run --python 3.13 pytest tests/test_sobol_indices.py --vv-export vv-bundle
+
+      - name: Upload V&V bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: vv-bundle
+          path: vv-bundle/
+          if-no-files-found: error

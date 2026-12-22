@@ -31,7 +31,7 @@ samples = pd.DataFrame({"width": width, "height": height, "stress": stress})
 
 result = cross_validate(samples, variables=["width", "height"], response="stress")
 print(result.predicted[:3])  # held-out predictions, in the units of `stress`
-print(result.warnings)       # anything that went wrong but did not stop the run
+print(result.warnings)  # anything that went wrong but did not stop the run
 ```
 
 Every prediction comes from a surrogate that never saw that sample. The other
