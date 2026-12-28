@@ -69,4 +69,4 @@ nav:
   - Getting started: getting-started.md
   - Reference:
       - Glossary: reference/glossary.md
-      - Consumer API: reference/api.md
+      - Consumer surface: reference/api.md

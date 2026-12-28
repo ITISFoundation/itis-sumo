@@ -12,6 +12,9 @@ wheels/
 # Test cache
 .pytest_cache/
 
+# MkDocs build output
+/site/
+
 # Dakota run outputs
 runs/
 

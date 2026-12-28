@@ -62,13 +62,14 @@ stable versions). The channel rules live in `scripts/release_channel.py`.
 
 ```
 src/itis_sumo/
-  core/       Dakota execution primitives (DakotaObject, wiofiles)
-  config/     NIDR string composers (surrogate/MOGA/UQ confs)
-  data/       data processing (healing, bounds, correlation, dominance)
-  sampling/   LHS / manual-UQ / grid sampling
-  evaluate/   end-to-end runs (sumo eval, CV+metrics, MOGA, Sobol, UQ)
-  preprocess/ DataPreprocessor + function-jobs pydantic models
-  utils/      engine validation + NIDR config guard
+  __init__.py   the consumer manifest — everything an application imports
+  *.py          consumer modules (calibration, convergence, diagnostics,
+                exploration, optimization, sampling, sensitivity,
+                uncertainty, validation), re-exported by the root package
+  engine/       Dakota execution (study execution, NIDR composers + JSON
+                seam, run dirs, output capture, model store)
+  tabular/      preprocessing, healing, scale math, design geometry
+  surrogate/    the fitted SuMo handle (fit / load)
 ```
 
 ## Docs

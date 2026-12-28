@@ -21,7 +21,7 @@ response. The names below are the ones defined in the [Glossary](reference/gloss
 import numpy as np
 import pandas as pd
 
-from itis_sumo.api import cross_validate
+from itis_sumo import cross_validate
 
 rng = np.random.default_rng(42)
 width = rng.uniform(0.0, 1.0, size=30)
@@ -35,4 +35,4 @@ print(result.warnings)       # anything that went wrong but did not stop the run
 ```
 
 Every prediction comes from a surrogate that never saw that sample. The other
-workflows and the error types are in the [Consumer API](reference/api.md).
+workflows and the error types are in the [Consumer surface](reference/api.md).
