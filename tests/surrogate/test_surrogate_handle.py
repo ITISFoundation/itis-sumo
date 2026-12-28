@@ -11,7 +11,7 @@ import pytest
 
 from itis_sumo.engine.evaluation import _UQ_METRICS
 from itis_sumo.errors import SumoEngineError, SumoInputError
-from itis_sumo.surrogate import SuMo, fit
+from itis_sumo.surrogate import SuMo, fit, load
 from itis_sumo.surrogate._session import SumoSession
 from itis_sumo.tabular.preprocessor import DataPreprocessor
 from itis_sumo.types import DistributionSpec, PreprocessingSpec, VariableSpec
@@ -41,7 +41,7 @@ RESPONSE = "stress"
 def test_fit_returns_a_live_handle_with_the_catalog():
     model = fit(_samples(), VARIABLES, RESPONSE)
     assert isinstance(model, SuMo)
-    for name in ("cross_validate", "along_axes", "grid", "sobol", "predict"):
+    for name in ("cross_validate", "along_axes", "grid", "sobol", "predict", "save"):
         assert callable(getattr(model, name))
     model.close()
 
@@ -54,6 +54,57 @@ def test_fit_predict_matches_cross_validate_shape():
     assert len(result.values) == 6
     assert result.sumo_model_id is None  # a fitted handle, not a loaded one
     model.close()
+
+
+def test_save_load_predict_round_trip():
+    model = fit(_samples(), VARIABLES, RESPONSE)
+    fresh = _samples(6)
+    probe = fresh[VARIABLES].assign(**{RESPONSE: 0.0})
+    fitted = model.predict(probe)
+    sumo_model_id = model.save()
+    model.close()
+
+    reopened = load(sumo_model_id)
+    loaded = reopened.predict(probe)
+    # V22rs: both in original units; R2/R9: the archive reproduces predictions.
+    assert loaded.sumo_model_id == sumo_model_id
+    np.testing.assert_allclose(loaded.values, fitted.values, rtol=1e-6, atol=1e-6)
+    reopened.close()
+
+
+def test_saved_sidecar_persists_preprocessing_config():
+    model = fit(_samples(), VARIABLES, RESPONSE)
+    sumo_model_id = model.save()
+    model.close()
+    from itis_sumo.engine.sumo_model_store import load_model_metadata
+
+    metadata = load_model_metadata(sumo_model_id)
+    assert metadata.preprocessor_config is not None  # T26eq closes the E1 gap
+
+
+def test_legacy_sidecar_without_config_is_rejected(tmp_path, monkeypatch):
+    monkeypatch.setenv("ITIS_SUMO_MODELS_DIR", str(tmp_path / "models"))
+    from itis_sumo.engine.sumo_model_store import get_models_dir
+
+    models_dir = get_models_dir()
+    sidecar = models_dir / "legacyid.metadata.json"
+    sidecar.write_text(
+        '{"sumo_model_id":"legacyid","surrogate_conf_block":"x",'
+        '"input_descriptors":["x1","x2"],"output_descriptor":"y1",'
+        '"export_format":"text_archive","preprocessor_config":null}'
+    )
+    with pytest.raises(SumoInputError, match="preprocessing persistence"):
+        load("legacyid")
+
+
+def test_loaded_handle_rejects_retraining_queries():
+    model = fit(_samples(), VARIABLES, RESPONSE)
+    sumo_model_id = model.save()
+    model.close()
+    reopened = load(sumo_model_id)
+    with pytest.raises(SumoInputError, match="loaded model"):
+        reopened.cross_validate(folds=2, seed=SEED)
+    reopened.close()
 
 
 def test_predict_handles_a_wide_dynamic_range_response():
@@ -383,3 +434,13 @@ def test_uq_convergence_curve_rejects_caller_errors_before_the_sweep(monkeypatch
     assert calls == [], "every caller error must surface before the first engine call"
     model.close()
     logged.close()
+
+
+def test_loaded_handle_rejects_uq_convergence_curve():
+    model = fit(_samples(), VARIABLES, RESPONSE)
+    sumo_model_id = model.save()
+    model.close()
+    reopened = load(sumo_model_id)
+    with pytest.raises(SumoInputError, match="loaded model"):
+        reopened.uq_convergence_curve(distributions=CURVE_DISTRIBUTIONS)
+    reopened.close()

@@ -32,12 +32,17 @@ from itis_sumo.engine.evaluation import (
     evaluate_sumo_along_axes,
     evaluate_sumo_manual_crossvalidation,
     evaluate_sumo_on_grid,
+    export_sumo_model,
     import_sumo_model,
     perform_moga_optimization,
     sample_and_propagate_uq,
     summarize_uncertainty_samples,
 )
 from itis_sumo.engine.helpers import create_run_dir
+from itis_sumo.engine.sumo_model_store import (
+    load_model_metadata,
+    stage_model_for_import,
+)
 from itis_sumo.errors import (
     SumoEngineError,
     SumoError,
@@ -45,6 +50,7 @@ from itis_sumo.errors import (
     SumoResultError,
 )
 from itis_sumo.tabular.preprocessor import DataPreprocessor
+from itis_sumo.tabular.processing import load_data
 from itis_sumo.types import (
     DEFAULT_SEED,
     AlongAxesResult,
@@ -284,6 +290,34 @@ class SumoSession:
         self._preprocessor = preprocessor
         self._training_file = training_file
         return self
+
+    # ------------------------------------------------------------- persistence
+
+    def save(self, *, export_format: str = "text_archive") -> str:
+        """Persist the fitted SuMo to the model store; return its `sumo_model_id`.
+
+        Runs Dakota's `export_model` in this handle's run dir and persists the
+        fitted preprocessing config alongside the archive (T26eq), so `load()`
+        restores the inverse transform and keeps results in original units
+        (V22rs). Callers never choose the on-disk key (V12).
+        """
+        assert self._run_dir is not None and self._preprocessor is not None
+        export_samples = self._run_dir / "save_samples.dat"
+        self._preprocessor.transform(self._samples)[self._mapped_variables].to_csv(
+            export_samples, sep=" ", index=False
+        )
+        _, sumo_model_id = self._run_engine(
+            "exporting the surrogate",
+            export_sumo_model,
+            self._run_dir,
+            self._training_file,
+            export_samples,
+            self._mapped_variables,
+            self._mapped_response,
+            export_format,
+            preprocessor_config=self._preprocessor.to_config(),
+        )
+        return sumo_model_id
 
     def predict(self, samples: pd.DataFrame) -> PredictionsResult:
         """Predict the response for fresh samples -- original units in and out.
@@ -1313,4 +1347,39 @@ def fit(
     )
     handle.__enter__()
     handle.fit()
+    return handle
+
+
+def load(sumo_model_id: str, *, workspace: Path | None = None) -> SumoSession:
+    """Reopen a stored SuMo by id (E1 restart escape hatch, V12/V13).
+
+    `predict` runs against the re-imported surrogate; queries that retrain
+    (cross-validate, Sobol, MOGA, ...) raise `SumoInputError` at T57rc scope.
+    Models stored before preprocessing persistence (T26eq) are rejected with a
+    re-export instruction rather than returning wrong-unit numbers.
+    """
+    metadata = load_model_metadata(sumo_model_id)
+    if metadata.preprocessor_config is None:
+        raise SumoInputError(
+            f"SuMo model '{sumo_model_id}' predates preprocessing persistence "
+            "(T26eq); re-export it from a fitted handle to use load()."
+        )
+    preprocessor = DataPreprocessor.from_config(metadata.preprocessor_config)
+    inverse = preprocessor.get_inverse_mapping()
+
+    handle = SumoSession.__new__(SumoSession)
+    handle._spec = PreprocessingSpec()
+    handle._workspace = workspace
+    handle._loaded_model_id = sumo_model_id
+    handle._failed = False
+    handle._preprocessor = preprocessor
+    handle._variables = tuple(inverse.get(v, v) for v in metadata.input_descriptors)
+    handle._response = inverse.get(metadata.output_descriptor, metadata.output_descriptor)
+    if workspace is None:
+        handle._run_dir = Path(tempfile.mkdtemp(prefix="itis-sumo-"))
+    else:
+        handle._run_dir = create_run_dir(Path(workspace), "sumo")
+    _, staged_training_file = stage_model_for_import(sumo_model_id, handle._run_dir)
+    handle._training_file = staged_training_file
+    handle._samples = load_data(staged_training_file)
     return handle
