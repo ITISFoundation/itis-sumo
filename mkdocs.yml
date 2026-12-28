@@ -70,3 +70,5 @@ nav:
   - Reference:
       - Glossary: reference/glossary.md
       - Consumer API: reference/api.md
+  - Background:
+      - Sampling: explanation/sampling.md
