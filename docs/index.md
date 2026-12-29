@@ -3,36 +3,31 @@ hide:
   - navigation
   - toc
 ---
+# Surrogate modeling at your fingertips
 
-# itis-sumo
 
-## Headless surrogate-modeling core for design-space exploration
+[Quick Start :material-rocket-launch:](tutorials/getting-started.md){ .md-button .md-button--primary }
+[Workflows :material-sitemap:](how-to/cross-validate.md){ .md-button }
 
-Running complex simulations across design spaces is slow and expensive.
-itis-sumo lets you train a fast surrogate model that captures the
-simulation's behavior — so you can sweep parameters, optimize designs, and
-quantify sensitivity with honest uncertainty bars.
+> From models to insight, design and confidence.
 
-[Getting started :material-rocket-launch:](getting-started.md){ .md-button .md-button--primary }
-[Consumer API :material-api:](reference/api.md){ .md-button }
+High-fidelity in-silico simulations can provide deep understanding on complex systems. Nonetheless, clarifying the role of design decisions and uncertain parameters in the results, and their interplay, is often computationally unfeasible, while crucially needed for design optimization and establishing model confidence.
 
----
+*itis-sumo* provides the ability to build, validate and use fast **su**rrogate **mo**dels via Python scripting environment --- moving from high-fidelity models to design decisions, sensitivity quantification, and optimized results in minutes.
 
-![A trained surrogate (blue) with 95% prediction-interval uncertainty bands
-tracking the true response (black).](assets/examples/gp_fit_uncertainty.png)
+*itis-sumo* underpins the *Modeling Intelligence* suite of *Sim4Life*, providing transparent workflows, full reproducibility, thorough validation, and wide customization options for advanced users. We provide battle-tested application workflows and reports, while stating clearly the assumptions and limitations so you can fulfill your own needs confidently.
 
-**Scope:** itis-sumo is a headless computational core with no web-framework
-or UI dependency.
+> Need support? Have questions? Please reach out at support@sim4life.io.
 
----
+> Found a problem? Have an idea? *itis-sumo* is open-source - please create an issue, or customize the capabilities in your own fork - community contributions are very welcome.
+
 
 ## What you can do
 
 <div class="grid cards" markdown>
 
 - :material-flask-outline: __Train surrogates__
-  Build GP / polynomial surrogates on simulation data — in-process via the
-  Dakota wheel, no shell-outs.
+  Build GP / polynomial surrogates from your simulation data.
 
 - :material-chart-line: __Quantify sensitivity__
   Sobol' indices and UQ propagation with `scipy.stats`, on top of your
