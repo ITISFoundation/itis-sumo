@@ -51,6 +51,8 @@ markdown_extensions:
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.snippets:
       base_path: ["."]
       check_paths: true
@@ -62,6 +64,9 @@ extra_css:
   - assets/css/workflow.css
   - assets/css/fonts.css
 
+extra_javascript:
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
 copyright: © IT'IS Foundation
 
 nav:
@@ -70,3 +75,6 @@ nav:
   - Reference:
       - Glossary: reference/glossary.md
       - Consumer API: reference/api.md
+  - Background:
+      - Surrogate modeling: explanation/surrogate-modeling.md
+      - Gaussian processes: explanation/gaussian-processes.md
