@@ -1,21 +1,35 @@
 # Getting started
 
-Install itis-sumo, then cross-validate a surrogate built from a table of samples.
-
 ## Install
 
+You can install *itis-sumo* via standard Python package distribution (OS-agnostic):
+
 ```sh
-uv sync
-uv run itis-sumo validate   # engine probe: the Dakota wheel must resolve
+# uv is the recommended tool to manage your python installation and packages
+uv add itis-sumo
+# or alternatively
+python3 -m pip install itis-sumo
 ```
 
-If `validate` fails, the Dakota engine wheel did not resolve. That is an install
-problem, and nothing below works until it passes.
+## Validate your installation
+```sh
+uv run itis-sumo validate
+# or
+python3 -m itis-sumo validate ## TODO check this works!!
+```
 
-## Cross-validate a surrogate
+## Sample data from a model
+Samples from the original model must be provided for the surrogate to fit the relationship between parameters and QoIs. [Sim4Life]'s [Modeling Intelligence] allows the seamless generation of such samples; alternatively, you might create or upload your own samples.
 
-Pass a table of samples (one row per sample) and name the input columns and the
-response. The names below are the ones defined in the [Glossary](reference/glossary.md).
+
+```python
+## TODO define a workable example w an analytic EM potential (square decay) w sphere radius, media conductivity and measuring distance (?) as parameters. Then tell story about a nerve in that environment, taking the AF (d2V/dz) and surface charge density (?)
+```
+
+
+## Train your first surrogate model
+
+itis-sumo trains on whatever `x -> y` observations you already have — from a simulator, an experiment, a spreadsheet. Here we fake 30 noisy observations of a made-up `stress = f(length, width)` relationship so the tutorial doesn't depend on external data:
 
 ```python
 import numpy as np
@@ -36,3 +50,5 @@ print(result.warnings)       # anything that went wrong but did not stop the run
 
 Every prediction comes from a surrogate that never saw that sample. The other
 workflows and the error types are in the [Consumer API](reference/api.md).
+
+## ...
