@@ -1,7 +1,7 @@
 # Surrogate modeling
 This page aims to present the rationale and advantages of surrogate modeling, as well as discuss its limitations. Other sections of the documentation cover [getting started]() and [detailed workflows]() - please refer to those for hands-on material.
 
-## The problem: experiments are expensive, design spaces are large
+## The problem: experiments are expensive, parameter spaces are large, there is always another question
 
 A laboratory experiment or a physics/engineering computational simulation produces a response $y$ from a set of fixed parameters $ \mathbf{x}$:
 
@@ -9,7 +9,9 @@ A laboratory experiment or a physics/engineering computational simulation produc
 y = f(\mathbf{x}), \qquad \mathbf{x} \in \R^D
 \]
 
-where \(f\) is a complex evaluation process involving substantial physical / computational resources. Characterization, design, optimization, and uncertainty analysis all require evaluating \(f\) at *many* points — a systematic optimizer might need thousands of evaluations to converge; a robustness study propagating input uncertainty through \(f\) needs enough samples to characterize an output distribution. Running that many real laboratory or high-fidelity computer experiments is simply not affordable.
+where \(f\) is a complex evaluation process involving substantial physical / computational resources. Characterization, design, optimization, and uncertainty analysis all require evaluating \(f\) at *many* points - which can be prohibitively expensive.
+
+Moreover, even if a large computational budget is available, such large runs will always yield more questions: why this result? what if we modify the initial parameters? how robust is this design to varying material properties or manufacturing errors? Therefore, a computational budget is better spent on building a trustworthy surrogate model which can then be used to solve many different questions.
 
 ## Why surrogate modeling
 **Surrogate modeling** (also called *metamodeling*) sidesteps this:
@@ -19,7 +21,6 @@ where \(f\) is a complex evaluation process involving substantial physical / com
 3 - run everything downstream ([response characterization](../reference/evaluate.md), [optimization](../reference/moga.md), [sensitivity analysis](../reference/sensitivity-uq.md), [uncertainty propagation](../reference/sensitivity-uq.md)) against
 \(\hat{f}\), running thousands of evaluations in seconds instead of days or weeks.
 4 - validate final results on the original, high-fidelity experiments
-
 
 ## Establishing confidence on the surrogate model
 
