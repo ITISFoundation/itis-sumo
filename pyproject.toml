@@ -63,6 +63,11 @@ docs = [
     # figures for the V&V results bundle (--vv-export); the data half of the
     # bundle is written without it (docs/reference/vv-results-export.md)
     "matplotlib>=3.8,<4.0",
+    # Security floors (minimum post-patch versions); transitive via mkdocs-material
+    # and matplotlib, pinned explicitly so a re-lock can never resolve below them.
+    "certifi>=2026.11.20",
+    "urllib3>=2.8.0",
+    "pillow>=13.0.0",
 ]
 
 [tool.pytest.ini_options]

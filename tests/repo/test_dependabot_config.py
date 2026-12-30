@@ -1,9 +1,8 @@
 """Regression tests for SPEC.md V19nd/V20qx: Dependabot policy is explicit.
 
 Each ecosystem must produce one grouped weekly update on Monday at 03:00 in
-the repository's explicit timezone. `itis-dakota` stays permanently ignored —
-engine bumps are a human wheel-matrix decision (V20qx), tracked by the
-currently active engine task.
+the repository's explicit timezone. `itis-dakota` is NOT ignored: Dependabot
+may open engine-bump PRs, which get the wheel-matrix check at review time.
 """
 
 import re
@@ -43,15 +42,8 @@ def test_v19nd_dependabot_updates_are_grouped_and_scheduled():
         )
 
 
-def test_v20qx_itis_dakota_ignore_is_documented_and_tracked():
+def test_v20qx_itis_dakota_is_not_ignored():
     content = CONFIG.read_text()
 
-    assert 'dependency-name: "itis-dakota"' in content
-    # V20qx: the reason must name the active constraint (the wheel-matrix
-    # decision) and reference the currently active engine policy — after
-    # T55kd shipped, that is the T16mo rung ladder + the R5 interface-cache
-    # shim (B16mo), not the closed T55kd.
-    assert "T16mo" in content
-    assert "R5" in content
-    assert "T55kd" not in content
-    assert "wheel-matrix" in content
+    assert "itis-dakota" not in content
+    assert "ignore:" not in content

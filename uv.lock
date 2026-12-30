@@ -519,9 +519,12 @@ dev = [
     { name = "ty" },
 ]
 docs = [
+    { name = "certifi" },
     { name = "matplotlib" },
     { name = "mkdocs" },
     { name = "mkdocs-material" },
+    { name = "pillow" },
+    { name = "urllib3" },
 ]
 
 [package.metadata]
@@ -545,9 +548,12 @@ dev = [
     { name = "ty", specifier = ">=0.0.58" },
 ]
 docs = [
+    { name = "certifi", specifier = ">=2026.11.20" },
     { name = "matplotlib", specifier = ">=3.8,<4.0" },
     { name = "mkdocs", specifier = ">=1.6,<2.0" },
     { name = "mkdocs-material", specifier = ">=9.5" },
+    { name = "pillow", specifier = ">=13.0.0" },
+    { name = "urllib3", specifier = ">=2.8.0" },
 ]
 
 [[package]]
