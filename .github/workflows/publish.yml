@@ -70,15 +70,21 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
 
       # Install the built wheel with its own dependencies (the engine pin
-      # resolves from the index) and run the suite against it, so the tests
-      # exercise the artifact, not the source tree.
-      - name: Install wheel and run tests
+      # resolves from the index) and run the RELEASE GATE against it, so the
+      # tests exercise the artifact, not the source tree. The gate is the
+      # UNMARKED selection: a module-level `pytest.skip` on a missing
+      # presentation dep is mandatory discipline because pytest imports
+      # deselected modules while collecting (B25vx/B27qx tagged six alphas
+      # that never published). tests/repo/test_test_taxonomy.py owns the
+      # selector's meaning and rehearses this command against a bare wheel
+      # (V57jk); the heavy integration/analytical legs are CI-only.
+      - name: Install wheel and run release gate
         run: |
           set -euo pipefail
           uv venv --python 3.13
           wheel="$(find dist -maxdepth 1 -name '*.whl' -print -quit)"
           uv pip install "$wheel" pytest pytest-cov
-          uv run --no-project pytest
+          uv run --no-project pytest -m "not integration and not analytical"
 
       # V54hz keeps plotly+marimo out of core, so the built wheel's own metadata is the ONLY way a
       # consumer learns the [report] extra exists. Asserted by PARSING that metadata, not grepping
