@@ -14,7 +14,7 @@ simulation's behavior — so you can sweep parameters, optimize designs, and
 quantify sensitivity with honest uncertainty bars.
 
 [Getting started :material-rocket-launch:](getting-started.md){ .md-button .md-button--primary }
-[Consumer API :material-api:](reference/api.md){ .md-button }
+[Consumer surface :material-api:](reference/api.md){ .md-button }
 
 ---
 
