@@ -587,6 +587,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/vv-results-export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    V&V results export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -635,7 +663,7 @@ response. The names below are the ones defined in the <a href="../reference/glos
 
 <span class="n">result</span> <span class="o">=</span> <span class="n">cross_validate</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">variables</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;width&quot;</span><span class="p">,</span> <span class="s2">&quot;height&quot;</span><span class="p">],</span> <span class="n">response</span><span class="o">=</span><span class="s2">&quot;stress&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">predicted</span><span class="p">[:</span><span class="mi">3</span><span class="p">])</span>  <span class="c1"># held-out predictions, in the units of `stress`</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>       <span class="c1"># anything that went wrong but did not stop the run</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>  <span class="c1"># anything that went wrong but did not stop the run</span>
 </code></pre></div>
 <p>Every prediction comes from a surrogate that never saw that sample. The other
 workflows and the error types are in the <a href="../reference/api/">Consumer surface</a>.</p>
