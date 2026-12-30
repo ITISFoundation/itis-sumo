@@ -545,7 +545,7 @@
   <span class="md-ellipsis">
     
   
-    Consumer API
+    Consumer surface
   
 
     
@@ -597,7 +597,7 @@ response. The names below are the ones defined in the <a href="../reference/glos
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">itis_sumo.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_validate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itis_sumo</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_validate</span>
 
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 <span class="n">width</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
@@ -610,7 +610,7 @@ response. The names below are the ones defined in the <a href="../reference/glos
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>       <span class="c1"># anything that went wrong but did not stop the run</span>
 </code></pre></div>
 <p>Every prediction comes from a surrogate that never saw that sample. The other
-workflows and the error types are in the <a href="../reference/api/">Consumer API</a>.</p>
+workflows and the error types are in the <a href="../reference/api/">Consumer surface</a>.</p>
 
 
 
