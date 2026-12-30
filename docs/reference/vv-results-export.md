@@ -19,13 +19,15 @@ Two rules keep the two halves honest:
 
 ```bash
 uv sync --group docs   # matplotlib lives in the docs group
-uv run pytest tests/test_sobol_indices.py --vv-export vv-bundle
+uv run pytest tests/engine/test_sobol_indices.py \
+              tests/engine/test_metamodeling_analytical.py --vv-export vv-bundle
 ```
 
-Run V&V files by explicit path (not by marker): gate-carrying files may sit in
-different tiers (`unit` today, `integration`/analytical as those suites land),
-and a marker expression would silently deselect them. The CI `vv-export` job
-and the `make vv-export` target do exactly the command above.
+Run V&V files by explicit path (not by marker): the gate-carrying files span
+tiers — the Sobol' estimator tier is plain pytest, the metamodeling tier is
+`@pytest.mark.analytical` — so a marker expression would silently deselect
+part of them. The CI `vv-export` job and the `make vv-export` target do
+exactly the command above.
 
 ## Bundle layout
 
@@ -43,14 +45,14 @@ and the `make vv-export` target do exactly the command above.
   "schema_version": "1.0",
   "generated_at": "2026-12-22T09:00:00+00:00",   // only non-deterministic field
   "exit_status": 0,                                // 1 iff any test failed/errored
-  "summary": { "tests_total": 14, "passed": 14, "failed": 0, "skipped": 0,
-               "gates_total": 28, "gates_passed": 28 },
+  "summary": { "tests_total": 41, "passed": 41, "failed": 0, "skipped": 0,
+               "gates_total": 70, "gates_passed": 70 },
   "provenance": { /* see below */ },
-  "figures": { "generated": true, "count": 2,
+  "figures": { "generated": true, "count": 26,
                "items": [{ "file": "figures/ISH_ishigami_sobol.png",
                           "case": "ISH", "generated": true }] },
   "tests": [
-    { "nodeid": "tests/test_sobol_indices.py::TestSobolArbitraryDPairEstimator::test_sobol_indices_ishigami_analytical",
+    { "nodeid": "tests/engine/test_sobol_indices.py::TestSobolArbitraryDPairEstimator::test_sobol_indices_ishigami_analytical",
       "outcome": "passed",                          // passed|failed|error|skipped|unknown
       "gates": [ /* gate records, below */ ] }
   ]
@@ -94,7 +96,7 @@ tells the whole story).
     "itis-dakota": "6.24.19",
     "cp_range": "cp313 (interpreter this export ran on)",
     "engine": "Dakota 6.24",
-    "r5_interface_cache_shim": "shimmed in-repo (config/funs_create_dakota_conf.py)",
+    "r5_interface_cache_shim": "shimmed in-repo (engine/nidr.py)",
     "r5_interface_cache_shim_active": true,
     "source": "installed distribution metadata + uv.lock"
   },
@@ -112,12 +114,30 @@ environment, so a bundle always states which wheel matrix actually produced
 it — consumers compare against their own certified matrix and treat a
 mismatch as a different provenance class. The R5 `interface_cache` shim note
 matters for the Dakota-backed tiers: the shipped wheel needs the in-repo
-workaround in `config/funs_create_dakota_conf.py` to run.
+workaround in `engine/nidr.py` to run.
 
 ## Currently exported cases (this branch)
 
+Both gate-carrying files in `tests/engine/` are instrumented:
+`test_sobol_indices.py` (Sobol' estimator tier) and
+`test_metamodeling_analytical.py` (real-Dakota metamodeling tier, test IDs
+mirroring the V&V plan categories).
+
 | Case | Source test | Content |
 | --- | --- | --- |
+| `B1`–`B5` | surrogate accuracy | GP fit vs linear/quadratic/sine/log ground truth (RMSE/R²/interpolation), one curve figure each |
+| `B6` | Rosenbrock 2D | finite predictions, normalized RMSE < 1, positive predictive std |
+| `B7` | convergence vs training size | RMSE strictly decreasing over N ∈ {6, 15, 60} + figure |
+| `B8` | variance locality | std ≈ 0 at training sites, grows far away + figure |
+| `CV-FAM` | CV convergence metric family | MAE decreasing, coverage95 non-degrading, trend fit r² > 0.9 (V55nw) + figure |
+| `C1`–`C3` | axis sweeps | slopes vs analytical, sinusoid RMSE, custom-cut agreement, one figure each |
+| `D1`, `D2` | grid evaluation | predicted grid vs analytical f, heatmap figures |
+| `D4` | grid with fixed var | fixed variable pinned at cut value |
+| `D5` | grid orientation | positional reshape check + figure |
+| `E3` | manual CV coverage | ≥ 0.70 of held-out points within ±1.96·std_hat + figure |
+| `F1`–`F3`, `F5`, `F7` | UQ propagation | propagated mean/std (variance for F3) vs analytical N/U/χ² densities, histogram figure each |
+| `F6` | undersampled oscillation | documented miscalibration: large RMSE with deceptively tight std + figure |
+| `UQCV-LIN`, `UQCV-SIN` | `SuMo.uq_convergence_curve` acceptance (T67kb) | quantile/percentile error at full training size + shrinkage with N, one figure each |
 | `ISH` | `test_sobol_indices_ishigami_analytical` | §R1 Ishigami acceptance: S1/ST/S2/M1/M2 vs analytical + closure; figure `ISH_ishigami_sobol.png` |
 | `SOB-ADD8` | `test_sobol_second_order_additive_d8` | 28 pairs within 3·bootstrap-CI of 0 |
 | `SOB-PAIR5` | `test_sobol_second_order_pair_interaction_d5` | analytic S12 recovery + 9 zero pairs |
@@ -126,9 +146,10 @@ workaround in `config/funs_create_dakota_conf.py` to run.
 | `SOB-MASS` | `test_order_mass_identity_any_d` | M1+M2+R = 1 exactly for d=2/4/8 |
 
 `SOB-*` cases with recorded series (ADD8/PAIR5/PAIRQ10) also merge into the
-composite figure `SOB_estimator_tier.png`. The analytical metamodeling suite
-(B/C/D/E/F cases), once it lands on this branch, joins the bundle under the
-same 1:1 rule — its cases and figures are already part of schema 1.0.
+composite figure `SOB_estimator_tier.png`. Consistency and shape asserts
+(result-shape checks, V55nw internal invariants like coverage-trio nesting)
+are not acceptance thresholds and stay plain pytest asserts — they gate CI
+but carry no reportable reference/threshold, so they are not gates.
 
 ## Determinism contract
 
@@ -146,7 +167,7 @@ def test_thing(self, vv):
     vv.gate("X1", "RMSE", rmse, rule="le", threshold=0.05, scenario="...", unit="mmHg", seed=42)
 ```
 
-Rule/tolerance must equal the assert it replaces (invariant V51vd). A new
+Rule/tolerance must equal the assert it replaces (invariant V15vv). A new
 *figure* needs recorded series plus a `_BUILDERS` entry in
 `src/itis_sumo/vvexport/render.py`; gates without series export as table rows
 only.

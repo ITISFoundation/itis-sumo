@@ -94,7 +94,7 @@ def _fig_rmse_vs_n(case, data, path) -> None:
     ax.plot(n, rmse, "o-", color=_FIT)
     ax.set_yscale("log")
     ax.set_xlabel("training size N")
-    ax.set_ylabel("RMSE")
+    ax.set_ylabel(data.get("ylabel", "RMSE"))
     ax.set_title(f"{case}: {data.get('title', '')}")
     ax.grid(True, which="both", alpha=0.3)
     _save(fig, path)
@@ -213,29 +213,6 @@ def _fig_coverage(case, data, path) -> None:
     _save(fig, path)
 
 
-def _fig_bars(case, data, path) -> None:
-    """Generic labelled bars with an optional threshold line (E4, SOB-B26NC)."""
-    import matplotlib.pyplot as plt
-
-    fig, ax = plt.subplots(figsize=(5.2, 3.8))
-    labels = list(data["labels"])
-    values = np.asarray(data["values"], dtype=float)
-    ax.bar(range(len(labels)), values, color=_FIT, width=0.55)
-    ax.set_xticks(range(len(labels)))
-    ax.set_xticklabels(labels, fontsize=8)
-    if "threshold" in data:
-        ax.axhline(
-            float(data["threshold"]),
-            color="r",
-            ls="--",
-            lw=1,
-            label=f"threshold {data['threshold']:g}",
-        )
-        ax.legend(fontsize=8)
-    ax.set_title(f"{case}: {data.get('title', '')}", fontsize=9)
-    _save(fig, path)
-
-
 def _fig_hist(case, data, path) -> None:
     import matplotlib.pyplot as plt
 
@@ -347,15 +324,14 @@ _BUILDERS: dict[str, tuple[str, Callable[[str, dict, Path], None]]] = {
     "B6": ("B6_rosenbrock_points.png", _fig_points_with_errorbars),
     "B7": ("B7_rmse_convergence.png", _fig_rmse_vs_n),
     "B8": ("B8_variance_locality.png", _fig_std_vs_x),
+    "CV-FAM": ("CV-FAM_cv_metric_family.png", _fig_rmse_vs_n),
     "C1": ("C1_sweep_slopes.png", _fig_sweeps),
     "C2": ("C2_sweep_sinusoid.png", _fig_sweeps),
     "C3": ("C3_sweep_cut_values.png", _fig_sweeps),
     "D1": ("D1_grid_linear.png", _fig_grid_heat),
     "D2": ("D2_grid_quadratic.png", _fig_grid_heat),
     "D5": ("D5_grid_orientation.png", _fig_grid_heat),
-    "E2": ("E2_cv_rmse_convergence.png", _fig_rmse_vs_n),
     "E3": ("E3_prediction_coverage.png", _fig_coverage),
-    "E4": ("E4_cv_pathway_agreement.png", _fig_bars),
     "F1": ("F1_uq_normal.png", _fig_hist),
     "F2": ("F2_uq_uniform.png", _fig_hist),
     "F3": ("F3_uq_chi_square.png", _fig_hist),
@@ -364,6 +340,8 @@ _BUILDERS: dict[str, tuple[str, Callable[[str, dict, Path], None]]] = {
     "F7": ("F7_uq_mixed.png", _fig_hist),
     "ISH": ("ISH_ishigami_sobol.png", _fig_ishigami),
     "SOB": ("SOB_estimator_tier.png", _fig_estimator_tier),
+    "UQCV-LIN": ("UQCV-LIN_linear_quantile_error.png", _fig_rmse_vs_n),
+    "UQCV-SIN": ("UQCV-SIN_sinusoidal_percentile_error.png", _fig_rmse_vs_n),
 }
 
 
