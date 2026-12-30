@@ -27,6 +27,15 @@ A PR is reviewable when checks are green and every hunk traces to the issue.
 - **Automated** (`.github/workflows/ci.yml`): lint/format (prek), `ty`, tests, the
   V&V export, and `mkdocs build --strict`. `docs-deploy.yml` publishes a preview of
   each pushed branch under `/preview/<branch>/`.
+- **Release gate** (`.github/workflows/publish.yml`, `verify` job — every release
+  tag): installs the **bare core wheel** (no `[report]` extra) and runs
+  `pytest -m "not integration and not analytical"` — the unmarked tests only.
+  Heavy legs (engine execution, `[report]`, matplotlib) stay CI-only, so shipping
+  never depends on them; CI's `tests` job runs the whole tree. A test module that
+  imports a presentation dep at module level must be marked `integration` AND skip
+  at module level when that import fails — `tests/repo/test_test_taxonomy.py`
+  enforces the taxonomy, keeps every copy of the selector honest, and rehearses
+  the bare wheel by making the extras genuinely unimportable (SPEC.md V57jk).
 - **Human reviewer adds**: scope matches the issue, tests cover the change, public
   surface changes are reflected in `SPEC.md` and the docs.
 - Docs PRs that touch the nav in `mkdocs.yml` add exactly one entry (the nav is shared).
