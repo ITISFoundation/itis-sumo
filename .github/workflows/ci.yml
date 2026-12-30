@@ -252,7 +252,7 @@ jobs:
         run: uv run --python 3.13 pytest tests/engine/test_sobol_indices.py tests/engine/test_metamodeling_analytical.py --vv-export vv-bundle
 
       - name: Upload V&V bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vv-bundle
           path: vv-bundle/
