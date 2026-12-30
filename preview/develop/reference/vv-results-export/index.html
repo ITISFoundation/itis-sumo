@@ -1,0 +1,1098 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Headless surrogate-modeling (SuMo) core — build, evaluate, cross-validate, and interrogate surrogate models">
+      
+      
+      
+        <link rel="canonical" href="https://itisfoundation.github.io/itis-sumo/reference/vv-results-export/">
+      
+      
+        <link rel="prev" href="../report/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>V&V results export - itis-sumo</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/workflow.css">
+    
+      <link rel="stylesheet" href="../../assets/css/fonts.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#vv-results-export-vv-export" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="itis-sumo" class="md-header__button md-logo" aria-label="itis-sumo" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            itis-sumo
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              V&V results export
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ITISFoundation/itis-sumo" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting-started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../glossary/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="itis-sumo" class="md-nav__button md-logo" aria-label="itis-sumo" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    itis-sumo
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ITISFoundation/itis-sumo" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consumer surface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report renderings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    V&V results export
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    V&V results export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#running-an-export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running an export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bundle-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bundle layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resultsjson-schema-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        results.json (schema 1.0)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="results.json (schema 1.0)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gate-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gate record
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#provenance-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Provenance block
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#currently-exported-cases-this-branch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Currently exported cases (this branch)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#determinism-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Determinism contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-a-gate-to-an-existing-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a gate to an existing test
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="vv-results-export-vv-export">V&amp;V results export (<code>--vv-export</code>)<a class="headerlink" href="#vv-results-export-vv-export" title="Permanent link">&para;</a></h1>
+<p>The pytest tiers are the authoritative correctness gate; nothing here changes
+that. What <code>--vv-export</code> adds is a <strong>machine-readable record of the same run</strong>
+so an external renderer (the Veritas metamodeling V&amp;V report) can produce the
+formal ITIS-branded document without re-evaluating anything.</p>
+<p>Two rules keep the two halves honest:</p>
+<ol>
+<li><strong>Record-and-assert is one call.</strong> A gate is expressed as <code>vv.gate(...)</code>
+   (from the <code>vvexport</code> pytest plugin), which evaluates its rule and raises
+   <code>AssertionError</code> exactly like the bare <code>assert</code> it replaced, with the same
+   tolerance. The bundle can never report a looser gate than CI enforces.</li>
+<li><strong>The renderer consumes recorded series only.</strong> Figures are drawn from
+   series the tests recorded (<code>gate(..., data=...)</code>); no evaluation happens at
+   render time.</li>
+</ol>
+<h2 id="running-an-export">Running an export<a class="headerlink" href="#running-an-export" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--group<span class="w"> </span>docs<span class="w">   </span><span class="c1"># matplotlib lives in the docs group</span>
+uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>tests/engine/test_sobol_indices.py<span class="w"> </span><span class="se">\</span>
+<span class="w">              </span>tests/engine/test_metamodeling_analytical.py<span class="w"> </span>--vv-export<span class="w"> </span>vv-bundle
+</code></pre></div>
+<p>Run V&amp;V files by explicit path (not by marker): the gate-carrying files span
+tiers — the Sobol' estimator tier is plain pytest, the metamodeling tier is
+<code>@pytest.mark.analytical</code> — so a marker expression would silently deselect
+part of them. The CI <code>vv-export</code> job and the <code>make vv-export</code> target do
+exactly the command above.</p>
+<h2 id="bundle-layout">Bundle layout<a class="headerlink" href="#bundle-layout" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>results.json</code></td>
+<td>full bundle: schema, provenance, per-test outcomes, gates, figure manifest</td>
+</tr>
+<tr>
+<td><code>results.csv</code></td>
+<td>flat gate table (one row per gate) for quick diffing</td>
+</tr>
+<tr>
+<td><code>provenance.json</code></td>
+<td>provenance block standalone</td>
+</tr>
+<tr>
+<td><code>figures/*.png</code></td>
+<td>deterministic figures, one per registered case</td>
+</tr>
+</tbody>
+</table>
+<h2 id="resultsjson-schema-10"><code>results.json</code> (schema <code>1.0</code>)<a class="headerlink" href="#resultsjson-schema-10" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-22T09:00:00+00:00&quot;,   // only non-deterministic field
+  &quot;exit_status&quot;: 0,                                // 1 iff any test failed/errored
+  &quot;summary&quot;: { &quot;tests_total&quot;: 41, &quot;passed&quot;: 41, &quot;failed&quot;: 0, &quot;skipped&quot;: 0,
+               &quot;gates_total&quot;: 70, &quot;gates_passed&quot;: 70 },
+  &quot;provenance&quot;: { /* see below */ },
+  &quot;figures&quot;: { &quot;generated&quot;: true, &quot;count&quot;: 26,
+               &quot;items&quot;: [{ &quot;file&quot;: &quot;figures/ISH_ishigami_sobol.png&quot;,
+                          &quot;case&quot;: &quot;ISH&quot;, &quot;generated&quot;: true }] },
+  &quot;tests&quot;: [
+    { &quot;nodeid&quot;: &quot;tests/engine/test_sobol_indices.py::TestSobolArbitraryDPairEstimator::test_sobol_indices_ishigami_analytical&quot;,
+      &quot;outcome&quot;: &quot;passed&quot;,                          // passed|failed|error|skipped|unknown
+      &quot;gates&quot;: [ /* gate records, below */ ] }
+  ]
+}
+</code></pre></div>
+<p>JSON is written with <code>sort_keys=True, allow_nan=False</code>; non-finite floats in
+gate values become <code>null</code> (the gate's <code>rule</code>/<code>observed</code>/<code>passed</code> triple still
+tells the whole story).</p>
+<h3 id="gate-record">Gate record<a class="headerlink" href="#gate-record" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>case</code></td>
+<td>stable report id (<code>ISH</code>, <code>SOB-ADD8</code>, ...); also the figure key</td>
+</tr>
+<tr>
+<td><code>metric</code></td>
+<td>what was measured (e.g. <code>S12 x1x2</code>)</td>
+</tr>
+<tr>
+<td><code>scenario</code></td>
+<td>one-line input description (function, sample size, distribution)</td>
+</tr>
+<tr>
+<td><code>rule</code></td>
+<td>comparison rule: <code>lt</code> <code>le</code> <code>gt</code> <code>ge</code> <code>close</code> <code>rel</code> <code>allclose</code> <code>le_all</code> <code>ge_all</code> <code>equals</code> <code>finite</code> <code>positive</code> <code>decreasing</code> <code>increasing</code></td>
+</tr>
+<tr>
+<td><code>observed</code></td>
+<td>value under test (number or array)</td>
+</tr>
+<tr>
+<td><code>reference</code></td>
+<td>analytical/expected value when the rule compares to one</td>
+</tr>
+<tr>
+<td><code>threshold</code></td>
+<td>numeric bound, or tolerance for <code>close</code>/<code>rel</code>/<code>allclose</code> (array = per-element bound)</td>
+</tr>
+<tr>
+<td><code>passed</code></td>
+<td>whether the rule held — the assertion fired iff <code>false</code></td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>RNG seed when the gate is seeded</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>unit string (<code>"-"</code> = dimensionless)</td>
+</tr>
+</tbody>
+</table>
+<p><code>close</code> means <code>|observed − reference| ≤ threshold</code> (same semantics as
+<code>pytest.approx(..., abs=tol)</code>); <code>le_all</code>/<code>ge_all</code> take a per-element array
+<code>threshold</code> (used for the bootstrap-CI-scaled pair gates).</p>
+<h3 id="provenance-block">Provenance block<a class="headerlink" href="#provenance-block" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>{
+  &quot;generated-at&quot;: &quot;2026-12-22T09:00:00+00:00&quot;,
+  &quot;itis-sumo-version&quot;: &quot;0.x.y&quot;,
+  &quot;git_commit&quot;: &quot;full-sha&quot;,
+  &quot;git_dirty&quot;: &quot;false&quot;,
+  &quot;repo-root&quot;: &quot;/path/to/itis-sumo&quot;,
+  &quot;engine&quot;: {
+    &quot;itis-dakota-version&quot;: &quot;6.24.19&quot;,   // + the wheel-matrix block below
+    &quot;itis-dakota&quot;: &quot;6.24.19&quot;,
+    &quot;cp_range&quot;: &quot;cp313 (interpreter this export ran on)&quot;,
+    &quot;engine&quot;: &quot;Dakota 6.24&quot;,
+    &quot;r5_interface_cache_shim&quot;: &quot;shimmed in-repo (engine/nidr.py)&quot;,
+    &quot;r5_interface_cache_shim_active&quot;: true,
+    &quot;source&quot;: &quot;installed distribution metadata + uv.lock&quot;
+  },
+  &quot;python&quot;: { &quot;version&quot;: &quot;3.13.x&quot;, &quot;implementation&quot;: &quot;cpython&quot;,
+              &quot;platform&quot;: &quot;Linux-6.x-x86_64&quot;, &quot;machine&quot;: &quot;x86_64&quot; },
+  &quot;packages&quot;: { &quot;numpy&quot;: &quot;...&quot;, &quot;pandas&quot;: &quot;...&quot;, &quot;scipy&quot;: &quot;...&quot;,
+                &quot;pydantic&quot;: &quot;...&quot;, &quot;matplotlib&quot;: &quot;...&quot;, &quot;pytest&quot;: &quot;...&quot; },
+  &quot;seeds&quot;: { &quot;default&quot;: 42,
+             &quot;note&quot;: &quot;per-gate effective seeds are recorded on each gate record&quot; }
+}
+</code></pre></div>
+<p>The <code>itis-dakota</code> pin and interpreter tag are read from the <em>installed</em>
+environment, so a bundle always states which wheel matrix actually produced
+it — consumers compare against their own certified matrix and treat a
+mismatch as a different provenance class. The R5 <code>interface_cache</code> shim note
+matters for the Dakota-backed tiers: the shipped wheel needs the in-repo
+workaround in <code>engine/nidr.py</code> to run.</p>
+<h2 id="currently-exported-cases-this-branch">Currently exported cases (this branch)<a class="headerlink" href="#currently-exported-cases-this-branch" title="Permanent link">&para;</a></h2>
+<p>Both gate-carrying files in <code>tests/engine/</code> are instrumented:
+<code>test_sobol_indices.py</code> (Sobol' estimator tier) and
+<code>test_metamodeling_analytical.py</code> (real-Dakota metamodeling tier, test IDs
+mirroring the V&amp;V plan categories).</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Source test</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>B1</code>–<code>B5</code></td>
+<td>surrogate accuracy</td>
+<td>GP fit vs linear/quadratic/sine/log ground truth (RMSE/R²/interpolation), one curve figure each</td>
+</tr>
+<tr>
+<td><code>B6</code></td>
+<td>Rosenbrock 2D</td>
+<td>finite predictions, normalized RMSE &lt; 1, positive predictive std</td>
+</tr>
+<tr>
+<td><code>B7</code></td>
+<td>convergence vs training size</td>
+<td>RMSE strictly decreasing over N ∈ {6, 15, 60} + figure</td>
+</tr>
+<tr>
+<td><code>B8</code></td>
+<td>variance locality</td>
+<td>std ≈ 0 at training sites, grows far away + figure</td>
+</tr>
+<tr>
+<td><code>CV-FAM</code></td>
+<td>CV convergence metric family</td>
+<td>MAE decreasing, coverage95 non-degrading, trend fit r² &gt; 0.9 (V55nw) + figure</td>
+</tr>
+<tr>
+<td><code>C1</code>–<code>C3</code></td>
+<td>axis sweeps</td>
+<td>slopes vs analytical, sinusoid RMSE, custom-cut agreement, one figure each</td>
+</tr>
+<tr>
+<td><code>D1</code>, <code>D2</code></td>
+<td>grid evaluation</td>
+<td>predicted grid vs analytical f, heatmap figures</td>
+</tr>
+<tr>
+<td><code>D4</code></td>
+<td>grid with fixed var</td>
+<td>fixed variable pinned at cut value</td>
+</tr>
+<tr>
+<td><code>D5</code></td>
+<td>grid orientation</td>
+<td>positional reshape check + figure</td>
+</tr>
+<tr>
+<td><code>E3</code></td>
+<td>manual CV coverage</td>
+<td>≥ 0.70 of held-out points within ±1.96·std_hat + figure</td>
+</tr>
+<tr>
+<td><code>F1</code>–<code>F3</code>, <code>F5</code>, <code>F7</code></td>
+<td>UQ propagation</td>
+<td>propagated mean/std (variance for F3) vs analytical N/U/χ² densities, histogram figure each</td>
+</tr>
+<tr>
+<td><code>F6</code></td>
+<td>undersampled oscillation</td>
+<td>documented miscalibration: large RMSE with deceptively tight std + figure</td>
+</tr>
+<tr>
+<td><code>UQCV-LIN</code>, <code>UQCV-SIN</code></td>
+<td><code>SuMo.uq_convergence_curve</code> acceptance (T67kb)</td>
+<td>quantile/percentile error at full training size + shrinkage with N, one figure each</td>
+</tr>
+<tr>
+<td><code>ISH</code></td>
+<td><code>test_sobol_indices_ishigami_analytical</code></td>
+<td>§R1 Ishigami acceptance: S1/ST/S2/M1/M2 vs analytical + closure; figure <code>ISH_ishigami_sobol.png</code></td>
+</tr>
+<tr>
+<td><code>SOB-ADD8</code></td>
+<td><code>test_sobol_second_order_additive_d8</code></td>
+<td>28 pairs within 3·bootstrap-CI of 0</td>
+</tr>
+<tr>
+<td><code>SOB-PAIR5</code></td>
+<td><code>test_sobol_second_order_pair_interaction_d5</code></td>
+<td>analytic S12 recovery + 9 zero pairs</td>
+</tr>
+<tr>
+<td><code>SOB-PAIRQ10</code></td>
+<td><code>test_sobol_second_order_pair_quadratic_d10</code></td>
+<td>d=10 analytic pair + mass closure</td>
+</tr>
+<tr>
+<td><code>SOB-B26NC</code></td>
+<td><code>test_sobol_second_order_not_degenerate_vs_b26nc</code></td>
+<td>retired-identity negative-mass regression</td>
+</tr>
+<tr>
+<td><code>SOB-MASS</code></td>
+<td><code>test_order_mass_identity_any_d</code></td>
+<td>M1+M2+R = 1 exactly for d=2/4/8</td>
+</tr>
+</tbody>
+</table>
+<p><code>SOB-*</code> cases with recorded series (ADD8/PAIR5/PAIRQ10) also merge into the
+composite figure <code>SOB_estimator_tier.png</code>. Consistency and shape asserts
+(result-shape checks, V55nw internal invariants like coverage-trio nesting)
+are not acceptance thresholds and stay plain pytest asserts — they gate CI
+but carry no reportable reference/threshold, so they are not gates.</p>
+<h2 id="determinism-contract">Determinism contract<a class="headerlink" href="#determinism-contract" title="Permanent link">&para;</a></h2>
+<p>Two runs on the same commit with the same interpreter produce byte-identical
+<code>results.csv</code>, all figure PNGs, and <code>results.json</code> differing only in
+<code>generated_at</code> (and <code>provenance.generated-at</code>). Figures use the Agg backend
+with fixed sizes/dpi and stripped <code>Software</code> PNG metadata; recorded values are
+exact float repr round-trips.</p>
+<h2 id="adding-a-gate-to-an-existing-test">Adding a gate to an existing test<a class="headerlink" href="#adding-a-gate-to-an-existing-test" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_thing</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">vv</span><span class="p">):</span>
+    <span class="c1"># was: assert rmse &lt;= 0.05</span>
+    <span class="n">vv</span><span class="o">.</span><span class="n">gate</span><span class="p">(</span><span class="s2">&quot;X1&quot;</span><span class="p">,</span> <span class="s2">&quot;RMSE&quot;</span><span class="p">,</span> <span class="n">rmse</span><span class="p">,</span> <span class="n">rule</span><span class="o">=</span><span class="s2">&quot;le&quot;</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">scenario</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;mmHg&quot;</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</code></pre></div>
+<p>Rule/tolerance must equal the assert it replaces (invariant V15vv). A new
+<em>figure</em> needs recorded series plus a <code>_BUILDERS</code> entry in
+<code>src/itis_sumo/vvexport/render.py</code>; gates without series export as table rows
+only.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../report/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Report renderings">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Report renderings
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      
+  <div class="md-copyright">
+    <div class="md-copyright__highlight sumo-footer-links">
+      <a href="https://itis.swiss/who-we-are/contact/" target="_blank" rel="noopener">Contact IT'IS</a>
+      <span class="sumo-footer-sep">&middot;</span>
+      <a href="https://itis.swiss" target="_blank" rel="noopener">IT'IS Website</a>
+      <span class="sumo-footer-sep">&middot;</span>
+      <a href="https://itis.swiss/who-we-are/" target="_blank" rel="noopener">About IT'IS</a>
+    </div>
+    <div class="md-copyright__highlight">
+      © IT'IS Foundation
+    </div>
+  </div>
+
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "content.code.copy", "content.code.annotate", "toc.integrate", "search.suggest", "search.highlight", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
