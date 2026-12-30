@@ -75,3 +75,4 @@ src/itis_sumo/
 ## Docs
 
 - [`SPEC.md`](SPEC.md) — living spec (goals, constraints, invariants, research, tasks)
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — branch, review and release procedure
