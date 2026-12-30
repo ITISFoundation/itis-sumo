@@ -1,7 +1,9 @@
 # Consumer surface
 
 The root package `itis_sumo` is the whole of what an application embedding
-itis-sumo is expected to import — a web service, a notebook, a script. Pass a
+itis-sumo is expected to import — a web service, a notebook, a script. The
+report renderings under `itis_sumo.report` are the one sanctioned
+sub-namespace and have [their own page](report.md). Pass a
 table of samples and some configuration; get back a typed result in your own
 units. Everything in between belongs to itis-sumo and is not reachable from
 here: training-file layout, Dakota configuration, normalization, internal

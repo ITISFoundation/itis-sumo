@@ -80,6 +80,55 @@ jobs:
           uv pip install "$wheel" pytest pytest-cov
           uv run --no-project pytest
 
+      # V54hz keeps plotly+marimo out of core, so the built wheel's own metadata is the ONLY way a
+      # consumer learns the [report] extra exists. Asserted by PARSING that metadata, not grepping
+      # it: which quoting and spacing the build backend chooses is the backend's business, and an
+      # assertion that depends on either can reject a CORRECT wheel. tests/repo/
+      # test_publish_metadata_check.py runs the block below verbatim, over METADATA as the build
+      # actually emits it — an assertion in the release path that was never rehearsed against the
+      # artifact it asserts is a mechanism enforced by prose (V58dq).
+      - name: Report-deps are available
+        run: |
+          set -euo pipefail
+          python - "$(find dist -maxdepth 1 -name '*.whl' -print -quit)" <<'PY'
+          # check:report-extra:start — everything between the two sentinels is executed by
+          # tests/repo/test_publish_metadata_check.py; keep it dependency-free stdlib.
+          import re
+          import sys
+          import zipfile
+          from email import message_from_string
+          from pathlib import Path
+
+          WANTED = {"plotly", "marimo"}
+          # Quote- and spacing-insensitive on purpose: which of them the backend chooses is the
+          # backend's business, and continuation headers are why this parses headers instead of
+          # scanning lines.
+          MARKER = re.compile(r"""extra\s*==\s*['\"]report['\"]""")
+
+          with zipfile.ZipFile(Path(sys.argv[1])) as archive:
+              name = next(n for n in archive.namelist() if n.endswith("/METADATA"))
+              metadata = message_from_string(archive.read(name).decode("utf-8"))
+
+          extras = [value.strip().lower() for value in metadata.get_all("Provides-Extra", [])]
+          if "report" not in extras:
+              sys.exit(f"built wheel advertises no [report] extra (Provides-Extra: {extras})")
+
+          gated = set()
+          for value in metadata.get_all("Requires-Dist", []):
+              if MARKER.search(value.partition(";")[2]):
+                  gated.add(re.split(r"[<>=!~;[ ]", value, maxsplit=1)[0].strip().lower())
+
+          missing = sorted(WANTED - gated)
+          if missing:
+              sys.exit(
+                  f"built wheel's [report] extra advertises none of {', '.join(missing)};"
+                  f" found {', '.join(sorted(gated)) or 'nothing'} — presentation deps belong in"
+                  " [project.optional-dependencies].report (V54hz)"
+              )
+          print(f"[report] extra carries {sorted(WANTED & gated)}")
+          # check:report-extra:end
+          PY
+
 
   # Configure Trusted Publishers for this workflow in both package indexes:
   # environment `testpypi` for alpha releases and `pypi` for stable releases.
