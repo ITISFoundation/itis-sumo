@@ -44,6 +44,7 @@ V11lz: E1 import ! conf block identical to export block bar export↔import swap
 V12xc: E1 keying ! server `sumo_model_id` uuid; ⊥ user-supplied path keys
 V13vb: E1 models dir ! single env-overridable source (⊥ dual-strategy split)
 V14nm: ⊥ standalone surfpack dep; future standalone-eval → bump itis-dakota (`dakota.surrogates`)
+V15vv: V&V gates ! record-and-assert in ONE call (`vv.gate` rule/tolerance == the replaced assert 1:1); `--vv-export` bundle serializes + draws recorded values only (⊥ second evaluation path in exporter/renderer) — see docs/reference/vv-results-export.md
 V15zx (proposed): `add_surrogate_model` training-file header layout ! explicit `has_eval_id_column: bool` param supplied by the caller (whoever wrote/staged the file knows its structure); ⊥ infer from `"processed"` substring in filename — the code still infers; the row records the owed root-cause fix (the E1 re-import bug was only side-stepped by naming both stored and staged files so the substring survives)
 V16qf: SUPERSEDED by V50kv — the rule lives on unchanged: itis-sumo ! be consumed only via §I's documented top-level entrypoints; ⊥ consumer reaches into internal submodules/functions directly (keeps refactors inside itis-sumo from forcing coordinated cross-repo changes)
 V19cn: public API ! use VOCAB nouns (sample / variable=parameter / response=QoI); ⊥ "job" in any itis_sumo signature, docstring, or result field; extends INWARD: internal module/symbol names ! VOCAB too (`funs_*`, `wiofiles`, `conffile`, `varnames` retire)
@@ -103,6 +104,7 @@ T14qa|✓|E1: empirical export→import round-trip test; resolve R2 `?` (trainin
 T15mn|✓|E1: wire host-app endpoints to pkg export/import (post-v1)|§I,R1-R4
 T16mo|.|stepwise engine modernization: rung 1 `1.5.9→1.5.11` (packaging-only: drop py3.8, add cp313; same 6.20 engine — behavior-identical; re-run smoke); rung 2 `1.5.11→6.24.x` co-shipped w/ JSON input seam (R5 regression fixed upstream first, re-align py 3.13, re-run full smoke)|R4,R5
 T17zz|✓|reshape the consumer surface: focused modules under a root manifest (`itis_sumo.api` dissolved), `SuMo` handle with E1 save/load, handle-native convergence ∧ UQ sweeps, CV metric-family returns, exact Sobol' pair estimator ∧ domain⊥distribution split, log-scale honoured across workflows, explicit factor pinning, additive JSON study seam|V50kv,V52rc,V59tp,V48tr
+T17vv|✓|V&V results export (MMVV-75): pytest11 plugin `--vv-export` (record-and-assert `vv.gate`), deterministic figures, provenance, `make vv-export` + CI `vv-export` artifact; gates in the engine-tier V&V suites ported 1:1|V15vv
 
 ## §B
 id|date|cause|fix
