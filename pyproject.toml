@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "itis-sumo"
-version = "0.1.0"
+version = "0.2.0a25"
 description = "MetaModeling (Surrogate Model) core: build, evaluate, cross-validate surrogates + UQ + sampling, headless or embedded"
 readme = "README.md"
 # The 6.24.x engine wheel matrix is cp312-cp314 (6.24.8 dropped cp311, cp314

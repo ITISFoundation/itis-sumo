@@ -5,8 +5,7 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
-  # Manual run on any branch (e.g. the *-clean review branches, which the push
-  # trigger does not cover). Runs every job against the whole tree.
+  # Manual run on any branch. Runs every job against the whole tree.
   workflow_dispatch:
 
 permissions:
