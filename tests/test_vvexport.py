@@ -2,8 +2,8 @@
 
 These cover the EXPORT layer only (record-and-assert semantics, bundle
 serialization, figure plumbing). The scientific gates themselves live in
-tests/test_sobol_indices.py (and, once ported to this branch, the analytical
-metamodeling tier).
+tests/engine/test_sobol_indices.py and the analytical metamodeling tier in
+tests/engine/test_metamodeling_analytical.py.
 """
 
 import json
@@ -13,8 +13,6 @@ import pytest
 
 from itis_sumo.vvexport import plugin, to_jsonable
 from itis_sumo.vvexport.recorder import GateRecorder, RunCollector
-
-pytestmark = pytest.mark.unit
 
 
 def _collector_with_gate(

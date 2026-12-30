@@ -249,7 +249,7 @@ jobs:
         run: uv sync --group docs --dev --python 3.13
 
       - name: Export run (gates assert while recording)
-        run: uv run --python 3.13 pytest tests/test_sobol_indices.py --vv-export vv-bundle
+        run: uv run --python 3.13 pytest tests/engine/test_sobol_indices.py tests/engine/test_metamodeling_analytical.py --vv-export vv-bundle
 
       - name: Upload V&V bundle
         uses: actions/upload-artifact@v4

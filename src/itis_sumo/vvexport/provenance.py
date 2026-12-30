@@ -31,7 +31,7 @@ def _wheel_matrix() -> dict:
         "itis-dakota": dakota,
         "cp_range": f"cp{sys.version_info.major}{sys.version_info.minor} (interpreter this export ran on)",
         "engine": "Dakota 6.24",
-        "r5_interface_cache_shim": "shimmed in-repo (config/funs_create_dakota_conf.py)",
+        "r5_interface_cache_shim": "shimmed in-repo (engine/nidr.py)",
         "source": "installed distribution metadata + uv.lock",
     }
 
@@ -82,9 +82,7 @@ def _git_state(root: Path) -> dict[str, str]:
 def _interface_cache_shim_active() -> bool:
     """True iff the R5 shim is importable (it is applied to every conf)."""
     try:
-        from itis_sumo.config.funs_create_dakota_conf import (
-            add_r5_interface_cache_workaround,
-        )
+        from itis_sumo.engine.nidr import add_r5_interface_cache_workaround
     except ImportError:
         return False
     return callable(add_r5_interface_cache_workaround)
