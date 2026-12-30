@@ -1,8 +1,9 @@
 """itis-sumo: headless core of the MetaModeling tools.
 
 The root package IS the consumer manifest (SPEC V50kv, §I target): import
-functions, spec/result types and the error taxonomy from here, and the
-methods from a fitted SuMo handle. Everything else is itis-sumo's business.
+functions, spec/result types and the error taxonomy from here, the methods
+from a fitted SuMo handle, and report renderings from `itis_sumo.report`.
+Everything else is itis-sumo's business.
 
     >>> from itis_sumo import cross_validate
     >>> result = cross_validate(samples, variables=["width", "height"], response="stress")
