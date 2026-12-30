@@ -14,7 +14,7 @@ from itis_sumo import cross_validate
 
 result = cross_validate(samples, variables=["width", "height"], response="stress")
 result.predicted  # one value per sample, in the units of `stress`
-result.warnings   # anything that went wrong but did not stop the run
+result.warnings  # anything that went wrong but did not stop the run
 ```
 
 The vocabulary is the one defined in the [Glossary](glossary.md): a **sample** is a row,
@@ -30,10 +30,10 @@ its methods, and each runs against the fit's own preprocessing:
 from itis_sumo import fit
 
 model = fit(samples, ["width", "height"], "stress")
-model.predict(grid)              # fresh rows, original units in and out
+model.predict(grid)  # fresh rows, original units in and out
 model.cross_validate(folds=5, seed=42)  # honest held-out predictions
-model.sobol(seed=42)             # sensitivity over the exploration domain
-model.close()                    # working files are discarded on success
+model.sobol(seed=42)  # sensitivity over the exploration domain
+model.close()  # working files are discarded on success
 ```
 
 The run directory lives as long as the handle. A failed run keeps its files
