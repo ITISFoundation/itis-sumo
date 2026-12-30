@@ -70,3 +70,4 @@ nav:
   - Reference:
       - Glossary: reference/glossary.md
       - Consumer surface: reference/api.md
+      - Report renderings: reference/report.md

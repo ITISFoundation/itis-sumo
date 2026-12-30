@@ -1,12 +1,12 @@
 """V50kv import-surface test: consumers touch the manifest, nothing else.
 
-The public surface is root `itis_sumo.__all__` ∪ `SuMo` methods.
-Consumer-shaped code — examples and documentation snippets — must import ONLY
-through those names; internal modules (`itis_sumo.engine`, `itis_sumo.tabular`,
-`itis_sumo.surrogate`, ...) are in-package business. This test is the CI
-enforcement of that rule; the in-repo mirror tests (tests/engine/*,
-tests/tabular/*, ...) are unit tests of the internals and exempt by
-construction.
+The public surface is root `itis_sumo.__all__` ∪ `SuMo` methods ∪
+`report.__all__`. Consumer-shaped code — examples and documentation snippets —
+must import ONLY through those names; internal modules (`itis_sumo.engine`,
+`itis_sumo.tabular`, `itis_sumo.surrogate`, ...) are in-package business. This
+test is the CI enforcement of that rule; the in-repo mirror tests
+(tests/engine/*, tests/tabular/*, ...) are unit tests of the internals and
+exempt by construction.
 """
 
 from __future__ import annotations
@@ -19,12 +19,13 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 
-# The public root manifest itself resolves to `itis_sumo` exactly; the
-# remaining public modules are §I's per-module surfaces, reachable as
-# `itis_sumo.<module>` (V50kv: surface = manifest ∪ SuMo methods; per-module
-# import is the manifest's layout).
+# The public root manifest itself resolves to `itis_sumo` exactly; report is a
+# sanctioned namespace; the remaining public modules are §I's per-module
+# surfaces, reachable as `itis_sumo.<module>` (V50kv: surface = manifest ∪
+# SuMo methods ∪ report.__all__; per-module import is the manifest's layout).
 _PUBLIC_MODULES = {
     "itis_sumo",
+    "itis_sumo.report",
 }
 
 
@@ -63,7 +64,7 @@ def test_consumer_surfaces_import_only_the_public_namespace(path: Path) -> None:
         for module in modules:
             assert module in _PUBLIC_MODULES, (
                 f"{path}: consumer code imports non-public module {module!r} "
-                "(V50kv: import from the root manifest only)"
+                "(V50kv: import from the root manifest or itis_sumo.report only)"
             )
         return
 
