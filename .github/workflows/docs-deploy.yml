@@ -9,7 +9,7 @@ name: Docs deploy
 # but anyone with the URL can open them.
 on:
   push:
-    branches: [main, develop, develop-clean, main-clean]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:

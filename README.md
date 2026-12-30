@@ -58,6 +58,11 @@ CI creates the matching `v<version>` tag and dispatches the `Publish` workflow
 (build, verify the built wheel, trusted publishing, and a GitHub release for
 stable versions). The channel rules live in `scripts/release_channel.py`.
 
+The pre-cutover line is kept frozen on the deprecated `develop-legacy` and
+`main-legacy` branches (tips tagged `v0.2.0a24` and `v0.1.1`). No new work
+lands there; old-line content is ported onto `develop` instead (see
+[`CONTRIBUTING.md`](CONTRIBUTING.md)).
+
 ## Package layout
 
 ```
