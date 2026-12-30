@@ -17,7 +17,8 @@ workflows and are summarised below.
   and a description, not split by layer.
 - A branch superseded by another is deleted with a note on the issue
   (e.g. `agent/q/03bbf9c3128b` was replaced by `agent/q/vvexport-develop-clean`).
-- `develop-clean` is shared: never rebase or force-push it while task branches are open.
+- `develop-clean` is shared: re-set it only right after a release, and only with no
+  task branch open (or after rebasing them).
 
 ## Review gates
 
@@ -35,12 +36,9 @@ A PR is reviewable when checks are green and every hunk traces to the issue.
 
 ## Merging into `develop-clean`
 
-Choose per PR; the reviewer states the choice when approving.
-
-- **Squash** (default): one commit per feature. Always for `dependencies/*`, and
-  several dependency updates collected over weeks may be collapsed into one commit.
-- **Keep commits** (rebase-merge): only for a curated PR whose commits were each
-  reviewed and are individually meaningful. Commits follow Conventional Commits.
+Feature PRs are **squash-merged: one commit per feature**, after CI, review and
+coverage. Dependency PRs (`dependencies/*`) are squash-merged on their own too.
+Commit messages follow Conventional Commits.
 
 ## Releases
 
@@ -56,6 +54,12 @@ version, tags it and publishes it. This is already implemented by
 > **Today** these workflows are filtered to `main`/`develop`, so merges into the
 > clean branches publish nothing. Clean-line releases start when the clean pair
 > becomes canonical (see the cutover issue under MMVV-55).
+
+**History on `main-clean`** is chosen per release, by how clean `develop-clean` is
+at that moment: several dependency updates merged over weeks may be collapsed into
+one commit, while well-reviewed one-commit-per-feature history is kept as is.
+A curated release rewrites history relative to `develop-clean`, so `develop-clean`
+is re-set onto `main-clean` afterwards (see the Branches rule above).
 
 Versioning intent: small minor releases; the full V&V report marks 1.0.
 
